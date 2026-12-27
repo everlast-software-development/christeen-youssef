@@ -1,171 +1,87 @@
-'use client';
-
 import Image from 'next/image';
-import { useRef } from 'react';
-import { gsap, SplitText, useGSAP } from '@/lib/gsap';
-import portrait from '@/assets/about-me.jpeg';
+import { Reveals } from '@/components/motion/reveals';
+import { TransitionLink } from '@/components/ui/transition-link';
+import { PRACTISING_SINCE, profile } from '@/data/profile';
+import podium from '@/assets/blogs/ISDS/podium-wide.webp';
 
-const CREDENTIALS = [
-  'Dermatologist',
-  'Aesthetic & Regenerative Medicine Specialist',
-  'International Trainer',
-  'Medical Educator',
+const SECTIONS = [
+  { label: 'Appointments', href: '#appointments' },
+  { label: 'Research', href: '#research' },
+  { label: 'Talks', href: '#talks' },
+  { label: 'Award', href: '#award' },
+  { label: 'Teaching', href: '#teaching' },
 ];
 
+/**
+ * One statement and one photograph of her at work. The links under it are for
+ * the reader who came for a single part of the record, a referring doctor or
+ * someone putting a programme together.
+ */
 export function AboutHero() {
-  const rootRef = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const title = rootRef.current?.querySelector<HTMLElement>('[data-title]');
-
-      // Nothing here is scroll-triggered: this is the top of the page, so it
-      // plays on arrival. Delays rather than a shared timeline so the portrait
-      // and the type can overlap without either waiting on the other.
-      if (title) {
-        SplitText.create(title, {
-          type: 'lines',
-          mask: 'lines',
-          autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, {
-              yPercent: 120,
-              duration: 1.5,
-              stagger: 0.12,
-              ease: 'power4.out',
-              delay: 0.3,
-            }),
-        });
-      }
-
-      gsap.from('[data-cred]', {
-        y: 14,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.07,
-        ease: 'power3.out',
-        delay: 0.9,
-      });
-
-      gsap.from('[data-rule]', {
-        scaleX: 0,
-        duration: 1.2,
-        ease: 'power3.inOut',
-        delay: 0.8,
-      });
-
-      // The frame reveals by uncovering rather than fading, so the portrait
-      // arrives as an object rather than an image loading.
-      gsap.from('[data-frame]', {
-        clipPath: 'inset(100% 0% 0% 0%)',
-        duration: 1.6,
-        ease: 'power4.inOut',
-        delay: 0.2,
-      });
-
-      // Slow counter-drift as the hero leaves. The frame is 115% tall so the
-      // travel never exposes an edge.
-      gsap.to('[data-portrait]', {
-        yPercent: 8,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: rootRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-    },
-    { scope: rootRef },
-  );
-
   return (
-    <section
-      ref={rootRef}
-      // Inverts the fixed header for as long as this dark hero is under it.
-      data-header-surface="dark"
-      className="relative overflow-hidden bg-ink text-cream"
-    >
-      {/* Warm bloom, the same device the rest of the site uses. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-0 left-1/3 size-[44rem] -translate-x-1/2 -translate-y-1/3 rounded-full opacity-70 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(201,153,40,0.16), transparent 70%)',
-        }}
-      />
-
-      <div className="relative mx-auto grid max-w-7xl gap-14 px-5 pt-32 pb-20 md:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:px-12 lg:pt-40 lg:pb-28 xl:px-20">
-        <div>
-          <p className="font-body text-[0.72rem] tracking-[0.24em] text-gold uppercase sm:text-[0.78rem]">
-            About
-          </p>
-
+    <section aria-labelledby="about-title" className="relative bg-mount text-ink">
+      <Reveals className="shell flex flex-col pt-36 lg:min-h-[min(100svh,80rem)] lg:justify-between lg:pt-44 lg:pb-14">
+        <div className="lg:w-[calc(50vw-4rem)] lg:max-w-[43rem] xl:w-[calc(100vw-47rem)]">
           <h1
-            data-title
-            className="mt-6 font-display text-display-lg text-cream"
+            id="about-title"
+            data-reveal="lines"
+            data-intro
+            className="text-display-md motion-safe:opacity-0"
           >
-            Dr. Christeen Youssef
+            {profile.name} is a {profile.role.toLowerCase()} who researches how
+            skin heals
           </h1>
+          <p
+            data-reveal="rise"
+            data-intro
+            className="prose-brand mt-7 max-w-[48ch] motion-safe:opacity-0 lg:mt-9"
+          >
+            She has practised in the UAE since {PRACTISING_SINCE}. She founded
+            and directs {profile.clinic} in {profile.city}, and teaches at
+            Zagazig University in Egypt as Associate Professor of Dermatology.
+          </p>
+        </div>
 
-          <div
-            data-rule
-            aria-hidden
-            className="mt-8 h-px w-24 origin-left bg-gradient-gold"
-          />
+        {/* From xl the menu is a row of links, and the photo is wide enough to
+            sit behind all of them. Any narrower and its edge cuts through one. */}
+        <div
+          data-reveal="part"
+          data-intro
+          className="relative -mx-5 mt-12 aspect-[4/5] overflow-hidden motion-safe:opacity-0 md:-mx-10 lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:mt-0 lg:aspect-auto lg:w-[44vw] xl:w-[max(41.5rem,calc(50vw-3.5rem))]"
+        >
+          {/* Taller than its frame and hung from the floor: the top of the photo
+              is a slide full of type, which would run behind the menu. */}
+          <div className="absolute inset-x-0 bottom-0 h-full lg:h-[118%]">
+            <Image
+              src={podium}
+              alt="Dr. Christeen speaking into a microphone beside a lectern that carries her name and the ISDS emblem"
+              fill
+              preload
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover object-bottom lg:object-[60%_100%] xl:object-[38%_100%]"
+            />
+          </div>
+        </div>
 
-          {/* A list, not a sentence of bullet separators: each credential is a
-              discrete thing, and the separators are drawn rather than typed so
-              they never wrap onto a line of their own. */}
-          <ul className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2">
-            {CREDENTIALS.map((credential, index) => (
-              <li
-                key={credential}
-                data-cred
-                className="flex items-center gap-3 font-body text-[0.85rem] text-cream/70"
-              >
-                {index > 0 && (
-                  <span
-                    aria-hidden
-                    className="hidden size-1 rounded-full bg-gold/70 sm:block"
-                  />
-                )}
-                {credential}
+        <nav aria-label="On this page" className="pt-10 lg:pt-12">
+          <ul
+            data-reveal="rise"
+            data-intro
+            className="flex max-w-[18rem] flex-wrap gap-x-7 gap-y-1 motion-safe:opacity-0 sm:max-w-none"
+          >
+            {SECTIONS.map((section) => (
+              <li key={section.href}>
+                <TransitionLink
+                  href={section.href}
+                  className="inline-flex min-h-11 items-center font-medium underline decoration-ink/25 underline-offset-[0.35em] transition-colors duration-300 hover:decoration-eosin-deep"
+                >
+                  {section.label}
+                </TransitionLink>
               </li>
             ))}
           </ul>
-
-          <p
-            data-cred
-            className="mt-10 max-w-xl font-display text-2xl/relaxed text-cream/90 lg:text-[1.7rem]/relaxed"
-          >
-            Where Clinical Excellence Meets Scientific Innovation
-          </p>
-        </div>
-
-        <div
-          data-frame
-          className="relative aspect-4/5 overflow-hidden rounded-3xl bg-ink-soft"
-        >
-          {/* Taller than the frame, so the parallax has somewhere to travel. */}
-          <div data-portrait className="absolute -inset-y-[7.5%] inset-x-0">
-            <Image
-              src={portrait}
-              alt="Dr. Christeen Youssef"
-              fill
-              priority
-              sizes="(min-width: 1024px) 42vw, 90vw"
-              className="object-cover"
-            />
-          </div>
-
-          <div
-            aria-hidden
-            className="absolute inset-0 rounded-3xl ring-1 ring-cream/10 ring-inset"
-          />
-        </div>
-      </div>
+        </nav>
+      </Reveals>
     </section>
   );
 }

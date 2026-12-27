@@ -161,7 +161,7 @@ export function BlogCarousel({ posts }: { posts: BlogPost[] }) {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE, delay: 0.05 }}
-              className="inline-flex rounded-full border border-cream/20 bg-cream/10 px-3.5 py-1.5 font-body text-[0.62rem] tracking-[0.18em] text-cream uppercase backdrop-blur-sm"
+              className="inline-flex rounded-full border border-mount/20 bg-mount/10 px-3.5 py-1.5 font-body text-[0.62rem] tracking-[0.18em] text-mount uppercase backdrop-blur-sm"
             >
               {active.category}
             </motion.span>
@@ -180,11 +180,11 @@ export function BlogCarousel({ posts }: { posts: BlogPost[] }) {
               // need six lines on a phone lost its category chip and its first
               // line off the top of the screen. Three lines is a hard ceiling
               // whatever gets published later; the full title is one tap away.
-              className="mt-5 line-clamp-3 origin-bottom-left font-display text-[1.6rem]/tight text-cream sm:mt-6 sm:text-4xl/tight lg:text-5xl/[1.1] xl:text-[3.5rem]/[1.08]"
+              className="mt-5 line-clamp-3 origin-bottom-left font-display text-[1.6rem]/tight text-mount sm:mt-6 sm:text-4xl/tight lg:text-5xl/[1.1] xl:text-[3.5rem]/[1.08]"
             >
               <TransitionLink
                 href={`/blog/${active.slug}`}
-                className="transition-colors duration-500 hover:text-gold-light"
+                className="transition-colors duration-500 hover:text-eosin-light"
               >
                 {active.title}
               </TransitionLink>
@@ -194,10 +194,10 @@ export function BlogCarousel({ posts }: { posts: BlogPost[] }) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
-              className="mt-4 font-body text-[0.72rem] tracking-[0.14em] text-cream/65 uppercase sm:mt-6 sm:text-[0.78rem]"
+              className="mt-4 font-body text-[0.72rem] tracking-[0.14em] text-mount/65 uppercase sm:mt-6 sm:text-[0.78rem]"
             >
               {formatBlogDate(active.date)}
-              <span aria-hidden className="mx-3 text-cream/30">
+              <span aria-hidden className="mx-3 text-mount/30">
                 &mdash;
               </span>
               {active.readTime} read
@@ -231,9 +231,9 @@ export function BlogCarousel({ posts }: { posts: BlogPost[] }) {
             {/* Hidden below sm: the segments along the bottom edge already say
                 which slide this is, and on a phone the two arrows are the half
                 worth keeping. */}
-            <span className="hidden font-body text-[0.72rem] tracking-[0.18em] text-cream/55 tabular-nums sm:inline">
+            <span className="hidden font-body text-[0.72rem] tracking-[0.18em] text-mount/55 tabular-nums sm:inline">
               {String(index + 1).padStart(2, '0')}
-              <span className="mx-1.5 text-cream/25">/</span>
+              <span className="mx-1.5 text-mount/25">/</span>
               {String(posts.length).padStart(2, '0')}
             </span>
 
@@ -273,7 +273,7 @@ export function BlogCarousel({ posts }: { posts: BlogPost[] }) {
                     bottom 3px drawn. */}
                 <span
                   aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden bg-cream/15 transition-colors duration-300 group-hover:bg-cream/30"
+                  className="absolute inset-x-0 bottom-0 h-[3px] overflow-hidden bg-mount/15 transition-colors duration-300 group-hover:bg-mount/30"
                 >
                   {slide === index ? (
                     <motion.span
@@ -283,7 +283,7 @@ export function BlogCarousel({ posts }: { posts: BlogPost[] }) {
                         shouldReduceMotion ? undefined : { scaleX: progress }
                       }
                       className={cn(
-                        'block h-full origin-left bg-gradient-gold',
+                        'block h-full origin-left bg-eosin',
                         // With reduced motion there is no countdown to draw, so
                         // the active segment is simply filled.
                         shouldReduceMotion && 'w-full',
@@ -291,7 +291,7 @@ export function BlogCarousel({ posts }: { posts: BlogPost[] }) {
                     />
                   ) : (
                     slide < index && (
-                      <span className="block h-full bg-cream/35" />
+                      <span className="block h-full bg-mount/35" />
                     )
                   )}
                 </span>
@@ -318,7 +318,7 @@ function ControlButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="grid size-11 cursor-pointer place-items-center rounded-full border border-cream/25 bg-cream/10 text-cream backdrop-blur-md transition-colors duration-300 hover:border-gold/50 hover:bg-cream/20 hover:text-gold-light"
+      className="grid size-11 cursor-pointer place-items-center rounded-full border border-mount/25 bg-mount/10 text-mount backdrop-blur-md transition-colors duration-300 hover:border-eosin/50 hover:bg-mount/20 hover:text-eosin-light"
     >
       {children}
     </button>

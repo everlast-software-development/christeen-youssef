@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -9,111 +10,159 @@ import {
 } from 'react';
 import Image from 'next/image';
 import { Check, ChevronDown, Search } from 'lucide-react';
+import { CLEAR_OF_HEADER } from '@/components/layout/clear-of-header';
+import { CONTROL } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { countries, getFlagImageUrl, type Country } from '@/data/countries';
+
+/** What people type for these places, where the list has them under another name. */
+const ALIASES: Record<string, string[]> = {
+  AE: ['uae', 'emirates'],
+  CD: ['drc'],
+  CI: ['ivory coast'],
+  CZ: ['czechia'],
+  GB: ['uk', 'britain', 'great britain', 'england', 'scotland', 'wales'],
+  KP: ['north korea'],
+  KR: ['korea', 'south korea'],
+  LA: ['laos'],
+  MM: ['burma'],
+  NL: ['holland'],
+  PS: ['palestine'],
+  SZ: ['eswatini'],
+  TR: ['turkiye'],
+  US: ['usa', 'america'],
+  VN: ['vietnam'],
+};
+
+/** Of the places that share a dial code, the ones it nearly always means. */
+const MAIN_HOLDERS = ['US', 'GB', 'RU', 'FI', 'NO', 'RE'];
+
+/** Lower case, and without the accents: "Türkiye" and "turkiye" are one search. */
+const plain = (value: string) =>
+  value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+/** How well a country answers a search, 0 being best. Null if it does not. */
+function rank({ code, dialCode, name }: Country, needle: string) {
+  // The dial code is typed as +971, 00971 and 971.
+  const dialled = needle.replace(/^(\+|00)/, '');
+  if (/^\d+$/.test(dialled)) {
+    const digits = dialCode.slice(1);
+    if (digits === dialled) return MAIN_HOLDERS.includes(code) ? 0 : 1;
+    return digits.startsWith(dialled) ? 2 : null;
+  }
+
+  const names = [plain(name), ...(ALIASES[code] ?? [])];
+  if (names.includes(needle) || code.toLowerCase() === needle) return 0;
+  if (names.some((entry) => entry.startsWith(needle))) return 1;
+  if (names.some((entry) => entry.includes(` ${needle}`))) return 2;
+  return names.some((entry) => entry.includes(needle)) ? 3 : null;
+}
+
+/** Best first, because Enter takes the one at the top. Ties stay alphabetical. */
+function search(query: string) {
+  const needle = plain(query);
+  if (!needle) return countries;
+
+  return countries
+    .map((entry) => ({ entry, rank: rank(entry, needle) }))
+    .filter((match): match is { entry: Country; rank: number } => match.rank !== null)
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ entry }) => entry);
+}
 
 /**
  * A phone number with the country picked separately.
  *
- * Two controls in one shell rather than one box the reader has to type `+971`
- * into. The dial code is a choice from a known list, so it is offered as one —
- * which also means the number that reaches the inbox is unambiguous. A bare
- * "050 123 4567" from a form with an international audience could be half a
- * dozen countries.
+ * The dial code is offered as a choice from a list, so the number that reaches
+ * the clinic is unambiguous: "050 123 4567" on its own could be half a dozen
+ * countries.
  *
- * The number input is left uncontrolled and simply takes whatever props it is
- * handed, so react-hook-form can `register()` straight into it. Only the country
- * is state, and it lives in the parent — the form has to compose the two halves
- * when it submits, so it is the one that needs to hold the country anyway.
+ * The number input is uncontrolled and takes whatever props it is handed, so
+ * react-hook-form can `register()` straight into it. The country lives in the
+ * parent, which needs it to send.
  */
 export function PhoneField({
   country,
   onCountryChange,
-  invalid = false,
-  inputProps,
-  id,
-}: {
+  ...inputProps
+}: ComponentPropsWithoutRef<'input'> & {
   country: Country;
   onCountryChange: (country: Country) => void;
-  invalid?: boolean;
-  /** Spread onto the number input — typically `register('phone')`. */
-  inputProps?: ComponentPropsWithoutRef<'input'>;
-  id?: string;
+  ref?: React.Ref<HTMLInputElement>;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
 
-  const matches = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return countries;
+  const matches = useMemo(() => search(query), [query]);
 
-    // The dial code is searched with and without its `+`, because people type
-    // it both ways and "971" finding nothing would look broken.
-    return countries.filter(
-      (entry) =>
-        entry.name.toLowerCase().includes(needle) ||
-        entry.dialCode.includes(needle) ||
-        entry.dialCode.slice(1).startsWith(needle.replace(/^\+/, '')) ||
-        entry.code.toLowerCase() === needle,
-    );
-  }, [query]);
-
-  // The keyboard cursor, tagged with the term it was moved through — so a new
+  // The keyboard cursor, tagged with the term it was moved through, so a new
   // search starts at the top without an effect having to reset it.
   const [cursor, setCursor] = useState({ query, index: 0 });
   const active = cursor.query === query ? cursor.index : 0;
 
   useEffect(() => {
-    if (!open) return;
-    searchRef.current?.focus();
+    if (open) searchRef.current?.focus();
   }, [open]);
 
-  // Keep the highlighted row in view as the arrows walk past the fold.
+  // Keep the highlighted row in view as the arrows walk past the fold. The list
+  // is scrolled by hand: scrollIntoView would take the page along with it.
   useEffect(() => {
-    if (!open) return;
-    listRef.current
-      ?.querySelector(`[data-index="${active}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>(`[data-index="${active}"]`);
+    if (!open || !list || !row) return;
+
+    const below = row.offsetTop + row.offsetHeight - list.clientHeight;
+    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+    else if (below > list.scrollTop) list.scrollTop = below;
   }, [open, active]);
 
-  const choose = (entry: Country) => {
-    onCountryChange(entry);
+  const show = () => {
+    // Opens at the country already chosen, not at Afghanistan.
+    setCursor({ query: '', index: Math.max(countries.indexOf(country), 0) });
+    setOpen(true);
+  };
+
+  const close = () => {
     setOpen(false);
     setQuery('');
   };
 
+  const choose = (entry: Country) => {
+    onCountryChange(entry);
+    close();
+    triggerRef.current?.focus();
+  };
+
   return (
-    // Focus is tracked on the wrapper rather than on either control, so moving
-    // between the trigger, the search box and the list does not close the menu
-    // out from under the focus that is moving into it.
+    // Focus is tracked on the wrapper, so moving between the trigger, the search
+    // box and the list does not close the menu under the focus moving into it.
     <div
       className="relative"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setOpen(false);
-          setQuery('');
-        }
+        if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      {/* One shell around both controls, so the pair reads as a single field
-          and the focus ring belongs to the whole of it rather than to whichever
-          half happens to be focused. */}
+      {/* One outline around both controls, so the pair reads as one field. */}
       <div
         className={cn(
-          'flex h-11 items-center rounded-xl border bg-cream/5 transition-colors focus-within:border-gold focus-within:ring-[3px] focus-within:ring-gold/25',
-          invalid ? 'border-red-400/60' : 'border-cream/15',
+          CONTROL,
+          'flex h-13 items-center rounded-full has-[[data-number]:focus-visible]:border-eosin-deep has-[[data-number]:focus-visible]:ring-1 has-[[data-number]:focus-visible]:ring-eosin-deep',
+          inputProps['aria-invalid'] && 'border-destructive',
         )}
       >
         <button
+          ref={triggerRef}
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => (open ? close() : show())}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label={`Country code: ${country.name} ${country.dialCode}`}
-          className="flex h-full shrink-0 cursor-pointer items-center gap-2 rounded-l-xl pr-2.5 pl-3.5 text-cream transition-colors hover:bg-cream/5 focus-visible:outline-none"
+          className="flex h-full shrink-0 cursor-pointer items-center gap-2 rounded-l-full pr-3 pl-6 transition-colors duration-300 hover:bg-rose-soft focus-visible:rounded-full! focus-visible:-outline-offset-2"
         >
           <Image
             src={getFlagImageUrl(country.code)}
@@ -122,46 +171,49 @@ export function PhoneField({
             height={14}
             className="h-[0.875rem] w-5 shrink-0 rounded-[2px] object-cover"
           />
-          <span className="font-body text-sm text-cream/90 tabular-nums">
-            {country.dialCode}
-          </span>
+          <span className="tabular-nums">{country.dialCode}</span>
           <ChevronDown
             aria-hidden
             className={cn(
-              'size-3.5 text-cream/45 transition-transform duration-300',
+              'size-4 text-dusk transition-transform duration-300',
               open && 'rotate-180',
             )}
           />
         </button>
 
-        <span aria-hidden className="h-5 w-px shrink-0 bg-cream/15" />
+        <span aria-hidden className="h-6 w-px shrink-0 bg-ink/20" />
 
         <input
-          id={id}
+          data-number
           type="tel"
           inputMode="tel"
-          // `tel-national`, not `tel`: the country is its own control, so the
-          // browser should fill this with the national part only.
+          // `tel-national`: the country is its own control, so the browser
+          // should fill this with the national part only.
           autoComplete="tel-national"
-          aria-invalid={invalid}
-          placeholder="50 123 4567"
           {...inputProps}
-          className="h-full min-w-0 flex-1 rounded-r-xl bg-transparent px-3.5 font-body text-base text-cream outline-none placeholder:text-cream/35 md:text-sm"
+          className={`${CLEAR_OF_HEADER} h-full min-w-0 flex-1 rounded-r-full bg-transparent pr-6 pl-4 outline-none placeholder:text-dusk/80`}
         />
       </div>
 
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-2 w-[min(22rem,calc(100vw-3rem))] overflow-hidden rounded-xl border border-cream/15 bg-ink shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]">
-          <div className="flex items-center gap-2.5 border-b border-cream/10 px-3.5 py-2.5">
-            <Search aria-hidden className="size-4 shrink-0 text-cream/40" />
+        <div className="absolute top-full left-0 z-50 mt-2 w-full max-w-[26rem] overflow-hidden rounded-2xl border border-ink/50 bg-white">
+          <div className="flex items-center gap-3 border-b border-ink/15 pr-4 pl-6">
+            <Search aria-hidden className="size-4.5 shrink-0 text-dusk" />
             <input
               ref={searchRef}
+              role="combobox"
+              aria-expanded
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={
+                matches[active] ? `${listId}-${matches[active].code}` : undefined
+              }
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
-                  setOpen(false);
-                  setQuery('');
+                  close();
+                  triggerRef.current?.focus();
                   return;
                 }
 
@@ -182,67 +234,60 @@ export function PhoneField({
                       : Math.max(active - 1, 0),
                 });
               }}
+              autoComplete="off"
               placeholder="Search country or code"
               aria-label="Search country or code"
-              className="min-w-0 flex-1 bg-transparent font-body text-sm text-cream outline-none placeholder:text-cream/35"
+              className="h-13 min-w-0 flex-1 bg-transparent text-[1.0625rem] text-ink outline-none placeholder:text-dusk/80"
             />
           </div>
 
           <div
             ref={listRef}
+            id={listId}
             role="listbox"
             aria-label="Country"
-            // Lenis owns the page's wheel and touch events and cancels the
-            // native scroll, so a nested scroller gets nothing and sits there
-            // frozen while the page moves behind it. This is Lenis's own
-            // opt-out: events inside are left alone and the browser scrolls
-            // this element normally.
+            // Lenis takes the page's wheel events, which would leave a nested
+            // scroller frozen while the page moves behind it.
             data-lenis-prevent
-            className="max-h-64 overflow-y-auto overscroll-contain py-1"
+            // Keeps focus in the search box. Safari does not focus a button when
+            // it is pressed, so the press alone would close the menu.
+            onMouseDown={(event) => event.preventDefault()}
+            className="relative max-h-72 overflow-y-auto overscroll-contain py-1.5 [scrollbar-width:thin]"
           >
             {matches.length === 0 ? (
-              <p className="px-4 py-6 text-center font-body text-sm text-cream/50">
-                No country matches &ldquo;{query.trim()}&rdquo;.
+              <p className="px-6 py-5 text-base text-dusk">
+                No country matches “{query.trim()}”.
               </p>
             ) : (
               matches.map((entry, index) => {
                 const selected = entry.code === country.code;
 
                 return (
-                  <button
+                  <div
                     key={entry.code}
-                    type="button"
+                    id={`${listId}-${entry.code}`}
                     role="option"
                     aria-selected={selected}
                     data-index={index}
                     onClick={() => choose(entry)}
-                    onPointerEnter={() => setCursor({ query, index })}
+                    onPointerMove={() => {
+                      if (index !== active) setCursor({ query, index });
+                    }}
                     className={cn(
-                      'flex w-full cursor-pointer items-center gap-3 px-3.5 py-2 text-left transition-colors',
-                      index === active ? 'bg-cream/10' : 'bg-transparent',
+                      'flex min-h-11 cursor-pointer items-center gap-3 px-6 py-1.5 text-base text-ink',
+                      index === active &&
+                        'bg-rose-soft forced-colors:outline-2 forced-colors:-outline-offset-2',
                     )}
                   >
-                    <Image
-                      src={getFlagImageUrl(entry.code)}
-                      alt=""
-                      width={20}
-                      height={14}
-                      loading="lazy"
-                      className="h-[0.875rem] w-5 shrink-0 rounded-[2px] object-cover"
-                    />
-
-                    <span className="min-w-0 flex-1 truncate font-body text-sm text-cream/85">
-                      {entry.name}
-                    </span>
-
-                    <span className="shrink-0 font-body text-xs text-cream/45 tabular-nums">
+                    {/* No flags here. Opening the list would fetch every one. */}
+                    <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                    <span className="shrink-0 text-dusk tabular-nums">
                       {entry.dialCode}
                     </span>
-
                     {selected && (
-                      <Check aria-hidden className="size-3.5 shrink-0 text-gold" />
+                      <Check aria-hidden className="size-4 shrink-0 text-eosin-deep" />
                     )}
-                  </button>
+                  </div>
                 );
               })
             )}

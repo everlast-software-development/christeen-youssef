@@ -81,10 +81,10 @@ const DIRECTIONS = `https://www.google.com/maps/search/?api=1&query=${encodeURIC
 // own — only the surface is restated, because they default to the light shadcn
 // tokens and this panel sits on a night photograph.
 const FIELD =
-  'h-11 rounded-xl border-cream/15 bg-cream/5 px-4 text-base text-cream transition-colors placeholder:text-cream/35 focus-visible:border-gold focus-visible:ring-gold/25 md:text-sm';
+  'h-11 rounded-xl border-mount/15 bg-mount/5 px-4 text-base text-mount transition-colors placeholder:text-mount/35 focus-visible:border-eosin focus-visible:ring-eosin/25 md:text-sm';
 
 const FIELD_LABEL =
-  'font-body text-[0.68rem] tracking-[0.18em] text-cream/55 uppercase';
+  'font-body text-[0.68rem] tracking-[0.18em] text-mount/55 uppercase';
 
 export function ContactSection({
   title = 'Every result starts with a conversation',
@@ -231,30 +231,30 @@ export function ContactSection({
       <div className="relative mx-auto grid max-w-[96rem] gap-12 px-5 pt-32 pb-24 md:px-8 lg:grid-cols-[1fr_minmax(0,44rem)] lg:gap-16 lg:px-12 lg:pt-40 lg:pb-32">
         {/* ---------------- Left: the ask, and the ways round it ---------------- */}
         <div className="flex flex-col justify-end">
-          <p className="font-body text-[0.72rem] tracking-[0.24em] text-gold uppercase sm:text-[0.78rem]">
+          <p className="font-body text-[0.72rem] tracking-[0.24em] text-eosin uppercase sm:text-[0.78rem]">
             Reach me
           </p>
 
-          <h1 className="mt-5 max-w-[20ch] font-display text-display-md text-cream">
+          <h1 className="mt-5 max-w-[20ch] font-display text-display-md text-mount">
             {title}
           </h1>
 
           <div
             aria-hidden
-            className="mt-7 h-px w-24 origin-left bg-gradient-gold"
+            className="mt-7 h-px w-24 origin-left bg-eosin"
           />
 
           <dl className="mt-10 space-y-6 font-body text-sm">
             <div>
               <dt className={FIELD_LABEL}>Clinic</dt>
-              <dd className="mt-2 text-cream/75">
+              <dd className="mt-2 text-mount/75">
                 {schedule.clinicName}
                 <br />
                 <a
                   href={DIRECTIONS}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-gold"
+                  className="transition-colors hover:text-eosin"
                 >
                   {schedule.address}
                 </a>
@@ -263,7 +263,7 @@ export function ContactSection({
 
             <div>
               <dt className={FIELD_LABEL}>Hours</dt>
-              <dd className="mt-2 text-cream/75">
+              <dd className="mt-2 text-mount/75">
                 {schedule.workingDays[0]} &ndash;{' '}
                 {schedule.workingDays[schedule.workingDays.length - 1]} &middot;{' '}
                 {schedule.hours}
@@ -272,13 +272,13 @@ export function ContactSection({
 
             <div>
               <dt className={FIELD_LABEL}>Direct</dt>
-              <dd className="mt-2 flex flex-col gap-1 text-cream/75">
-                <a href={TEL} className="transition-colors hover:text-gold">
+              <dd className="mt-2 flex flex-col gap-1 text-mount/75">
+                <a href={TEL} className="transition-colors hover:text-eosin">
                   {schedule.phone}
                 </a>
                 <a
                   href={`mailto:${contactEmail}`}
-                  className="transition-colors hover:text-gold"
+                  className="transition-colors hover:text-eosin"
                 >
                   {contactEmail}
                 </a>
@@ -297,7 +297,7 @@ export function ContactSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.platform}
-                  className="flex size-10 items-center justify-center rounded-full border border-cream/15 text-cream/70 transition-colors duration-300 hover:border-gold/40 hover:text-gold"
+                  className="flex size-10 items-center justify-center rounded-full border border-mount/15 text-mount/70 transition-colors duration-300 hover:border-eosin/40 hover:text-eosin"
                 >
                   <SocialIcon platform={social.platform} className="size-4" />
                 </a>
@@ -307,8 +307,8 @@ export function ContactSection({
         </div>
 
         {/* ---------------- Right: the form ---------------- */}
-        <div className="rounded-3xl border border-cream/12 bg-ink/70 p-6 backdrop-blur-xl md:p-9">
-          <h2 className="font-display text-display-sm text-cream">
+        <div className="rounded-3xl border border-mount/12 bg-ink/70 p-6 backdrop-blur-xl md:p-9">
+          <h2 className="font-display text-display-sm text-mount">
             {mainMessage}
           </h2>
 
@@ -340,8 +340,8 @@ export function ContactSection({
                   id="phone"
                   country={country}
                   onCountryChange={setCountry}
-                  invalid={Boolean(errors.phone)}
-                  inputProps={register('phone')}
+                  aria-invalid={Boolean(errors.phone)}
+                  {...register('phone')}
                 />
                 <FieldError message={errors.phone?.message} />
               </div>
@@ -394,11 +394,11 @@ export function ContactSection({
                       onCheckedChange={(checked) =>
                         toggleInterest(service.title, checked)
                       }
-                      className="mt-0.5 border-cream/25 data-[checked]:border-gold data-[checked]:bg-gold data-[checked]:text-ink"
+                      className="mt-0.5 border-mount/25 data-[checked]:border-eosin data-[checked]:bg-eosin data-[checked]:text-ink"
                     />
                     <Label
                       htmlFor={service.id}
-                      className="font-body text-[0.82rem] leading-snug font-normal text-cream/70"
+                      className="font-body text-[0.82rem] leading-snug font-normal text-mount/70"
                     >
                       {service.title}
                     </Label>
@@ -414,7 +414,7 @@ export function ContactSection({
             <p
               aria-live="polite"
               className={`min-h-5 font-body text-[0.82rem] ${
-                status?.ok ? 'text-gold' : 'text-red-300'
+                status?.ok ? 'text-eosin' : 'text-red-300'
               }`}
             >
               {status?.text}

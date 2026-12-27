@@ -80,12 +80,12 @@ export function ClosingCta({ title, body, href, label }: ClosingCtaProps) {
       <div
         data-item
         aria-hidden
-        className="mx-auto mt-8 h-px w-16 origin-center bg-gradient-gold"
+        className="mx-auto mt-8 h-px w-16 origin-center bg-eosin"
       />
 
       <p
         data-item
-        className="mx-auto mt-8 max-w-lg font-body text-[0.95rem]/relaxed text-slate lg:text-base/relaxed"
+        className="mx-auto mt-8 max-w-lg font-body text-[0.95rem]/relaxed text-dusk lg:text-base/relaxed"
       >
         {body}
       </p>

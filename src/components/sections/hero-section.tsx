@@ -1,422 +1,314 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useRef } from "react";
-import { motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
-import { TransitionLink } from "@/components/ui/transition-link";
-import { CountUp } from "@/components/ui/count-up";
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import { CtaPill } from '@/components/ui/cta-pill';
+import { usePageTransition } from '@/components/providers/page-transition';
+import {
+  CALM,
+  TensionField,
+  type Figure,
+  type TensionState,
+} from '@/components/brand/tension-field';
 import {
   gsap,
   ScrollTrigger,
-  SplitText,
   useGSAP,
   prefersReducedMotion,
   MOTION_OK,
-} from "@/lib/gsap";
-import { stats } from "@/data/stats";
-import portrait from "@/assets/hero-portrait.webp";
+} from '@/lib/gsap';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { bookingLink } from '@/data/navigation';
+import { PRACTISING_SINCE, profile } from '@/data/profile';
+import portrait from '@/assets/hero-portrait.webp';
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+/** `lg:landscape:` in the classes below: one held screen, with everything on it. */
+const WIDE = '(min-width: 1024px) and (orientation: landscape)';
 
-const rise = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
+/**
+ * Where the lines part, given how much of the stage she takes up: a tall
+ * ellipse centred low on her, so what shows is the arch over her head and
+ * shoulders.
+ */
+const around = (her: number, stage: DOMRect): Figure => ({
+  x: 0.5,
+  y: 1 - (0.34 * her) / stage.height,
+  rx: (0.475 * her * (portrait.width / portrait.height)) / stage.width,
+  ry: (0.66 * her) / stage.height,
+});
 
+/**
+ * The opening. Her name is set as one line, then it parts, the lines part with
+ * it, and she is standing in the gap. Everything after it on the site — the page
+ * transition, the image reveals, the buttons — opens the same way.
+ *
+ * The layout follows the shape of the screen. Upright, the name is two lines and
+ * she stands under it. On its side, the name is one line and she stands in the
+ * middle of it. Either way her height is `--her`, and the name is placed and
+ * sized from the same measures, so it cannot slide behind her.
+ */
 export function HeroSection() {
-  const nameRef = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const herRef = useRef<HTMLDivElement>(null);
+  const field = useRef<TensionState>({ ...CALM, alpha: 0 });
+  const [figure, setFigure] = useState<Figure>();
+  const wide = useMediaQuery(WIDE);
+  const { phase } = usePageTransition();
+  // Arriving from another page: let the curtain open before the lines do.
+  const [wait] = useState(() => (phase === 'idle' ? 0 : 0.45));
 
-  // Per-character upward reveal. `mask: 'chars'` wraps each glyph in its own
-  // clipping box, so a letter slides up out of nothing rather than fading.
-  // autoSplit re-splits (and re-runs this) once the webfont resolves, which
-  // matters because splitting against fallback metrics misplaces every letter.
+  useEffect(() => {
+    const stage = stageRef.current;
+    const her = herRef.current;
+    if (!stage || !her) return;
+
+    const observer = new ResizeObserver(() =>
+      setFigure(around(her.offsetHeight, stage.getBoundingClientRect())),
+    );
+    observer.observe(stage);
+    observer.observe(her);
+    return () => observer.disconnect();
+  }, []);
+
   useGSAP(
     () => {
-      const lines = gsap.utils.toArray<HTMLElement>("[data-line]");
-      if (!lines.length) return;
-
-      // The name ships at opacity 0 (see the markup) so the un-split text never
-      // flashes in its flat fallback before SplitText dresses it. That makes
-      // this the one reveal on the site that cannot simply be skipped — with no
-      // tween to turn it back on, the headline would stay invisible forever.
-      // So reduced motion gets the name, immediately, and none of the rest:
-      // no per-character rise, and no endlessly repeating shimmer.
       if (prefersReducedMotion()) {
-        gsap.set(lines, { opacity: 1 });
+        Object.assign(field.current, { part: 1, alpha: 0.7 });
         return;
       }
 
-      // Every timeline built below, so the one ScrollTrigger after the loop can
-      // stop them together. The shimmer repeats forever, and left alone it goes
-      // on writing a custom property every frame long after the hero has been
-      // scrolled past — which keeps the ticker awake and the phone warm for an
-      // effect nobody can see.
-      const timelines: gsap.core.Timeline[] = [];
+      // What she does and the way to book are not part of the show, so they do
+      // not wait for the photograph.
+      gsap.fromTo(
+        '[data-copy]',
+        { y: 26, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, stagger: 0.06, delay: wait + 0.1 },
+      );
 
-      lines.forEach((line, i) => {
-        SplitText.create(line, {
-          type: "chars",
-          mask: "chars",
-          charsClass: "hero-char",
-          autoSplit: true,
-          onSplit: (self) => {
-            const chars = self.chars as HTMLElement[];
-            const lineBox = line.getBoundingClientRect();
+      const tl = gsap.timeline({ paused: true });
 
-            // The line ships at opacity 0 so the un-split text — which paints in
-            // the flat `text-gold-dark` fallback until .hero-char takes over —
-            // never flashes. By the time we reveal it, every glyph is already
-            // wearing the gradient and parked out of sight below its mask.
-            gsap.set(line, { opacity: 1 });
-
-            // Each character clips its own gradient, so left alone every letter
-            // would shimmer identically. Sizing the gradient to the line and
-            // offsetting each character by its own x makes the band continuous
-            // across the word.
-            const bandWidth = lineBox.width * 2.4;
-            line.style.setProperty("--word-w", `${bandWidth}px`);
-            line.style.setProperty("--shimmer", `${-bandWidth}px`);
-
-            chars.forEach((char) => {
-              const x = char.getBoundingClientRect().left - lineBox.left;
-              char.style.setProperty("--char-x", `${x}px`);
-            });
-
-            const tl = gsap.timeline();
-
-            tl.from(chars, {
-              yPercent: 115,
-              opacity: 0,
-              duration: 1.15,
-              ease: "power4.out",
-              stagger: 0.045,
-              delay: 0.25 + i * 0.32,
-            });
-
-            // Sweep the light band across, then hold before repeating.
-            const sweep = { x: -bandWidth };
-            tl.to(
-              sweep,
-              {
-                x: lineBox.width,
-                duration: 2.4,
-                ease: "none",
-                repeat: -1,
-                repeatDelay: 3.6,
-                onUpdate: () =>
-                  line.style.setProperty("--shimmer", `${sweep.x}px`),
-              },
-              "+=0.35",
-            );
-
-            timelines.push(tl);
-            return tl;
+      tl.to(field.current, { alpha: 0.7, duration: 0.9, ease: 'power1.out' }, 0)
+        .to(field.current, { part: 1, duration: 2, ease: 'power3.inOut' }, 0)
+        // The name is on the page from the first paint, held together by the
+        // `translate` in its class. It only has to be let go.
+        .to('[data-name]', { x: 0, duration: 1.6, ease: 'power3.inOut' }, 0.05)
+        .set('[data-portrait]', { opacity: 1 }, 0.2)
+        .fromTo(
+          '[data-portrait]',
+          { clipPath: 'inset(38% 0% 62% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.5,
+            ease: 'power3.inOut',
+            clearProps: 'clipPath',
           },
-        });
-      });
+          0.2,
+        );
 
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top bottom",
-        end: "bottom top",
-        onToggle: ({ isActive }) =>
-          timelines.forEach((tl) => (isActive ? tl.resume() : tl.pause())),
-      });
+      // Hold the parting until there is someone to part around: on a slow
+      // connection it would otherwise open onto an empty space. Capped, so a
+      // stalled image cannot hold her name together for ever.
+      const photo = rootRef.current?.querySelector('img');
+      let started = false;
+      let opening = 0;
+      const start = () => {
+        if (started) return;
+        started = true;
+        opening = window.setTimeout(() => tl.play(), wait * 1000);
+      };
+      const cap = window.setTimeout(start, 1400);
+      photo?.decode().then(start, start);
+
+      return () => {
+        started = true;
+        window.clearTimeout(cap);
+        window.clearTimeout(opening);
+      };
     },
-    { scope: nameRef },
+    { scope: rootRef },
   );
 
-  // Dissolve the hero as About rises over it, scrubbed against the exact window
-  // in which it is being covered.
+  // Leaving. The next section rides up over this one, which stays where it is.
   useGSAP(
     () => {
-      // Triggered off About rather than the hero itself. The hero is sticky, so
-      // any ScrollTrigger.refresh() at a non-zero scroll — a resize, an image
-      // settling — would measure its stuck rect (top: 0) and place the range at
-      // the wrong scroll offset. About is in normal flow and always measures true.
-      const cover = document.querySelector<HTMLElement>("#about");
-      if (!cover) return;
+      // Looked up on the document: inside useGSAP a selector string is scoped to
+      // this section, and the thing doing the covering is its neighbour.
+      const cover = document.querySelector('#introduction');
+      const lines = rootRef.current?.querySelector<HTMLElement>('[data-lines]');
+      if (!cover || !lines) return;
 
-      // lg and up only. Below that the hero is not sticky and About does not
-      // ride over it — it simply scrolls past, so fading it out would dissolve
-      // a hero that is still half on screen.
       const mm = gsap.matchMedia();
 
-      // Reduced motion drops the dissolve with it: About is opaque and covers
-      // the hero on its own, so the only thing lost is the fade underneath it.
-      mm.add(`(min-width: 1024px) and ${MOTION_OK}`, () => {
-      gsap.to("[data-hero-fade]", {
-        opacity: 0,
-        // Linear: the scroll position is the timeline here, and Lenis has
-        // already smoothed it. An ease on top would double up.
-        ease: "none",
-        scrollTrigger: {
+      mm.add(WIDE, () => {
+        // Covered is not off screen, so the field would go on drawing behind the
+        // next section for as long as that lasts.
+        const show = (on: boolean) => () => {
+          lines.style.display = on ? '' : 'none';
+        };
+        ScrollTrigger.create({
           trigger: cover,
-          start: "top bottom",
-          // Finished a little before full cover, so the hero is gone rather
-          // than still visibly fading underneath the ink edge.
-          end: "top 20%",
-          scrub: true,
-        },
+          start: 'top top',
+          onEnter: show(false),
+          onLeaveBack: show(true),
+        });
+        return show(true);
       });
+
+      // The parting widens as it is covered.
+      mm.add(`${WIDE} and ${MOTION_OK}`, () => {
+        gsap
+          .timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: cover,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true,
+            },
+          })
+          .to('[data-drift="left"]', { xPercent: -14 }, 0)
+          .to('[data-drift="right"]', { xPercent: 14 }, 0)
+          .to('[data-lift]', { yPercent: -7 }, 0)
+          .to('[data-leave]', { opacity: 0, duration: 0.3 }, 0);
       });
 
       return () => mm.revert();
     },
-    { scope: sectionRef },
+    { scope: rootRef },
   );
 
   return (
     <section
-      ref={sectionRef}
-      // Below lg every layer below is in normal flow, so the section is a
-      // column that grows to fit: stacked, the hero's own content needs about
-      // 860px, and forcing it into one 667px phone viewport is what had the
-      // copy sitting on top of both the portrait and the stats panel. It also
-      // stops being sticky, because there is nothing riding over it down here.
-      className="relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-svh"
-      style={{ background: "var(--gradient-hero)" }}
+      ref={rootRef}
+      aria-label="Introduction"
+      data-header-surface="rose"
+      className="relative isolate overflow-hidden bg-rose text-ink lg:landscape:sticky lg:landscape:top-0 lg:landscape:h-svh lg:landscape:min-h-[42rem]"
     >
-      {/* Soft warm bloom for depth — much lighter than the original */}
+      {/* Upright, the stage leaves room under it for the first line and the
+          booking button, and she gets what the two lines of the name leave her. */}
       <div
-        data-hero-fade
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 left-1/2 -z-10 size-[46rem] -translate-x-1/2 rounded-full opacity-40 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(201,153,40,0.22), transparent 70%)",
-        }}
-      />
+        ref={stageRef}
+        className="relative h-[clamp(30rem,100svh_-_11rem,26rem_+_62vw)] [--her:calc(100%_-_5.75rem_-_34vw)] landscape:h-[min(100svh,42rem)] landscape:[--her:min(82%,52.5vw,47.25rem)] lg:landscape:absolute lg:landscape:inset-0 lg:landscape:h-auto"
+      >
+        <div data-lines className="absolute inset-0">
+          <TensionField
+            state={field}
+            figure={figure}
+            density={wide ? 34 : 44}
+            weight={wide ? 1.15 : 1}
+            interactive
+            // Gone by the time they reach the copy, which stands on the floor of
+            // the screen whatever its height.
+            className="lg:landscape:[mask-image:linear-gradient(to_top,transparent_20rem,#000_29rem)]"
+          />
+        </div>
 
-      {/* ---------------- Mobile stage: one full screen ----------------
-          Below lg this is the whole visual hero — the name, the portrait over
-          it and the panel over her — held to exactly one viewport, with the
-          copy following underneath in flow.
-
-          At lg it becomes `absolute inset-0`, which spans the section exactly,
-          so every child's absolute position resolves against the same box it
-          did before and the desktop composition is unchanged. Neither state
-          sets a z-index, so this wrapper never becomes a stacking context and
-          the children's z-indices still compare against each other. */}
-      <div className="relative h-svh lg:absolute lg:inset-0">
-        {/* ---------------- Name: line 1 left, line 2 right ---------------- */}
-        <div
-          ref={nameRef}
-          data-hero-fade
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-[11%] -z-10 px-5 md:px-8 lg:top-[5%] lg:pr-[12%]"
-        >
-          <p
-            className="font-redound leading-[0.88] tracking-normal text-gold-dark select-none"
-            // "Christeen" measures 5.043em in Redound, so the width of this line
-            // is 5.043 x the font size — the number that decides whether it fits.
-            //
-            // The floor used to be 3.5rem, a fixed 56px, which at 320px put the
-            // word at 282px inside a 280px box: clipped, and the reason the name
-            // looked cut off on a phone. A vw floor scales instead. 16.5vw is the
-            // widest value that still fits at every width from 320px up, taking
-            // the lg:pr-[12%] gutter into account — 320px is the tightest case,
-            // not the widest, because the padding is proportionally largest there.
-            style={{ fontSize: "clamp(2rem, 16.5vw, 280px)" }}
-          >
+        {/* ---------------- The name, either side of her ---------------- */}
+        <h1 className="shell absolute inset-x-0 top-[5.75rem] text-[21.5vw]/[0.82] font-normal tracking-[-0.045em] landscape:top-auto landscape:bottom-[calc(var(--her)*0.73)] landscape:flex landscape:justify-between landscape:text-[min(8.7vw,7.8rem)]/[0.9]">
+          <span className="sr-only">Dr. </span>
+          <span data-drift="left" className="block">
             <span
-              data-line
-              className="block origin-top text-center"
-              style={{ opacity: 0 }}
+              data-name
+              className="block will-change-transform motion-safe:translate-x-[8%] motion-safe:landscape:translate-x-[52%]"
             >
               Christeen
             </span>
+          </span>{' '}
+          <span data-drift="right" className="block text-right">
             <span
-              data-line
-              className="block text-right text-[0.46em]"
-              style={{ opacity: 0 }}
+              data-name
+              className="block will-change-transform motion-safe:translate-x-[-8%] motion-safe:landscape:translate-x-[-68%]"
             >
-              YOUSSEF
+              Youssef
             </span>
-          </p>
-        </div>
+          </span>
+          <span className="sr-only">
+            , {profile.role.toLowerCase()} in {profile.city}
+          </span>
+        </h1>
 
-        {/* ---------------- Portrait: centred, to the very bottom ---------------- */}
+        {/* ---------------- Her ---------------- */}
         <div
-          data-hero-fade
-          className="pointer-events-none absolute inset-y-0 left-1/2 z-10 flex -translate-x-1/2 items-end pb-[10vh] lg:inset-y-auto lg:bottom-0 lg:block lg:pb-0"
+          ref={herRef}
+          data-lift
+          className="pointer-events-none absolute bottom-0 left-1/2 h-(--her) -translate-x-1/2"
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.6, ease: EASE, delay: 0.25 }}
-            className="h-[75%] lg:h-[82vh]"
-          >
+          <div data-portrait data-intro className="h-full motion-safe:opacity-0">
             <Image
               src={portrait}
-              alt="Dr. Christeen Youssef, aesthetic dermatologist, in a white coat"
-              priority
-              sizes="(max-width: 640px) 70vw, (max-width: 1024px) 55vw, 45vw"
-              className="h-full w-auto max-w-none object-contain drop-shadow-[0_30px_70px_rgba(15,17,23,0.18)]"
+              alt="Dr. Christeen Youssef in a white coat, arms folded, a stethoscope around her neck"
+              preload
+              sizes="(orientation: landscape) min(37vw, 33rem), 80vw"
+              className="h-full w-auto max-w-none object-contain"
             />
-          </motion.div>
+          </div>
         </div>
-
-        {/* ---------------- Foot of the stage: one fade for both layers ----
-            A layer in the hero's own colour rather than a mask on the image.
-            The mask only ever hid the photograph's cropped edge — the giant
-            name sits behind it on its own layer and kept its hard bottom. This
-            sits above both (name is -z-10, portrait z-10) and below the panel
-            (z-30), so it takes them down together.
-
-            #eee0bd is the bottom stop of --gradient-hero, so the fade resolves
-            into the section's own background rather than over it. Mobile only:
-            at lg the portrait runs off the bottom edge and there is no cut. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[40%] bg-gradient-to-t from-[#eee0bd] via-[#eee0bd]/85 to-transparent lg:hidden"
-        />
-
-        {/* ---------------- Stats: glass panel ----------------
-            The fade goes on the panel itself, never on a wrapper. Only an
-            *ancestor* with opacity<1 or a transform creates a new backdrop root
-            — which would leave backdrop-filter sampling nothing and then snap to
-            blurred. Fading the same element that owns the backdrop-filter keeps
-            the blur sampling the real page, so it comes up with the panel. */}
-        <div className="absolute inset-x-0 bottom-5 z-30 px-5 md:px-8 lg:bottom-7">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.1, ease: EASE, delay: 0.85 }}
-            className="mx-auto w-full rounded-[1.75rem] px-4 py-6 shadow-[0_10px_44px_rgba(15,17,23,0.10)] lg:w-[60%] lg:px-6 lg:py-7"
-            style={{
-              background: "rgba(255,255,255,.18)",
-              backdropFilter: "blur(10px)",
-              WebkitBackdropFilter: "blur(10px)",
-              border: "1px solid rgba(255,255,255,.55)",
-            }}
-          >
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: {
-                  transition: { staggerChildren: 0.12, delayChildren: 0.95 },
-                },
-              }}
-              className="grid grid-cols-3 gap-0"
-            >
-              {stats.map((stat, i) => {
-                const Icon = stat.icon;
-
-                return (
-                  <motion.div
-                    key={stat.label}
-                    variants={rise}
-                    className={`flex flex-col items-center text-center${
-                      i > 0 ? " lg:border-l lg:border-ink/12" : ""
-                    }`}
-                  >
-                    {Icon ? (
-                      <span className="flex size-11 items-center justify-center rounded-full border border-gold/35 lg:size-12">
-                        <Icon
-                          className="size-[22px] text-gold-dark"
-                          strokeWidth={2}
-                          aria-hidden
-                        />
-                      </span>
-                    ) : null}
-
-                    <p className="mt-4 font-body text-2xl leading-none font-semibold text-ink sm:text-3xl lg:text-[2.1rem]">
-                      <CountUp value={stat.value} suffix={stat.suffix} />
-                    </p>
-
-                    <p className="mt-2 font-body text-[0.7rem] text-slate sm:text-[0.78rem]">
-                      {stat.label}
-                    </p>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </motion.div>
-        </div>
-
       </div>
-      {/* ---------------- Copy: left, mid-height ---------------- */}
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={{
-          hidden: {},
-          visible: {
-            transition: { staggerChildren: 0.12, delayChildren: 0.65 },
-          },
-        }}
-        data-hero-fade
-        className="relative z-20 px-5 py-16 md:px-8 lg:absolute lg:top-[47%] lg:left-0 lg:ms-5 lg:py-0"
-      >
-        <motion.h1
-          variants={rise}
-          className="font-display text-[2rem]/[1.1] font-semibold tracking-[-0.015em] text-ink sm:max-w-[22rem] sm:text-[2.6rem]/[1.06] lg:max-w-[26rem] lg:text-[3.2rem]/[1.04]"
-        >
-          Discover Your
-          <br />
-          Most Radiant Self
-        </motion.h1>
 
-        <motion.p
-          variants={rise}
-          className="mt-5 font-body text-sm/relaxed text-slate sm:max-w-[21rem] sm:text-[0.95rem]/relaxed lg:max-w-[30rem]"
-        >
-          With over a decade of clinical expertise, Dr. Christeen Youssef
-          combines evidence-based aesthetic medicine with regenerative therapies
-          and innovative approaches to skin and tissue healing.
-        </motion.p>
-
-        <motion.div variants={rise} className="mt-2 lg:mt-4">
-          <TransitionLink
-            href="/before-and-after"
-            className="group relative inline-flex items-center gap-4 overflow-hidden rounded-full border border-ink/20 py-2 pr-2 pl-6 font-body text-[0.8rem] font-medium tracking-[0.06em] text-ink transition-colors duration-500 hover:text-cream sm:pl-7 sm:text-[0.85rem]"
-          >
-            {/* Ink sweeps in from the left edge */}
-            <span
-              aria-hidden
-              className="absolute inset-0 origin-left scale-x-0 bg-ink transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-            />
-            <span className="relative z-10">See Results</span>
-            <span className="relative z-10 flex size-9 items-center justify-center rounded-full bg-ink/10 transition-colors duration-500 group-hover:bg-cream/20 sm:size-10">
-              <ArrowRight
-                className="size-4 transition-transform duration-500 group-hover:translate-x-0.5"
-                strokeWidth={2}
-              />
-            </span>
-          </TransitionLink>
-        </motion.div>
-      </motion.div>
-
-      {/* Film grain: ties the type, gradient and photo into one surface
-          instead of three stacked layers.
-
-          Desktop only, for a real reason rather than taste. This is an SVG
-          feTurbulence filter used as a CSS background-image, and SVG-as-image is
-          rendered in a restricted mode that iOS Safari and several Android
-          WebViews do not run filters in. When the filter is dropped, what is
-          left is the bare <rect> — which is what painted a solid black sheet
-          over the whole hero on a phone.
-
-          The rect is also given an explicit white fill now. Under
-          mix-blend-multiply white is the identity colour, so anywhere the filter
-          silently fails the layer disappears instead of going black. Without a
-          fill, SVG defaults to black, which is the worst possible fallback for a
-          multiply layer. */}
+      {/* ---------------- What she does ---------------- */}
+      {/* Under the stage it is on the page's own ground, so the edge of the rose
+          is the edge of the photograph too. */}
       <div
-        aria-hidden
-        data-hero-fade
-        className="pointer-events-none absolute inset-0 z-40 hidden opacity-[0.16] mix-blend-multiply lg:block"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' fill='%23ffffff' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")",
-          backgroundSize: "160px 160px",
-        }}
-      />
+        data-leave
+        data-header-surface="light"
+        className="bg-mount lg:landscape:absolute lg:landscape:inset-x-0 lg:landscape:bottom-0 lg:landscape:bg-transparent"
+      >
+        <div className="shell flex flex-col gap-10 pt-7 pb-4 md:flex-row md:justify-between md:gap-10 md:pt-10 lg:landscape:items-end lg:landscape:pt-0 lg:landscape:pb-12">
+          <div className="flex max-w-[34rem] flex-col items-start lg:landscape:w-[min(24rem,26vw)]">
+            <p
+              data-copy
+              data-intro
+              className="font-display text-display-sm tracking-[-0.02em] motion-safe:opacity-0"
+            >
+              Reading skin since {PRACTISING_SINCE}
+            </p>
+            <p
+              data-copy
+              data-intro
+              className="order-1 mt-6 text-[1.0625rem]/[1.6] text-ink/85 motion-safe:opacity-0 lg:landscape:order-none lg:landscape:mt-4"
+            >
+              Dermatologist in Abu Dhabi. She treats skin conditions, aesthetic
+              concerns, scars and{' '}
+              <span className="whitespace-nowrap">slow-healing</span> wounds,
+              and researches how tissue repairs itself.
+            </p>
+            {/* Upright, the button comes before the sentence, to be on the first
+                screen. */}
+            <div
+              data-copy
+              data-intro
+              className="mt-5 flex flex-wrap gap-3 max-sm:gap-2 lg:max-xl:gap-2 motion-safe:opacity-0 lg:landscape:mt-7 lg:landscape:flex-nowrap"
+            >
+              <CtaPill
+                href={bookingLink.href}
+                label={bookingLink.label}
+                className="max-sm:px-5 lg:max-xl:px-4.5"
+              />
+              <CtaPill
+                href="/before-and-after"
+                label="See results"
+                variant="quiet"
+                className="max-sm:px-5 lg:max-xl:px-4.5"
+              />
+            </div>
+          </div>
+
+          <ul className="space-y-4 md:w-[16rem] md:shrink-0 lg:landscape:w-[min(20rem,23vw)]">
+            {profile.posts.map((post) => (
+              <li
+                key={post.title}
+                data-copy
+                data-intro
+                className="border-t border-ink/25 pt-4 motion-safe:opacity-0"
+              >
+                <p className="font-medium">{post.title}</p>
+                <p className="text-[0.95rem] text-ink/75">{post.place}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,7 +1,6 @@
 import type { BlogPost } from "../types";
 import sabahAlEmaratImage from "../assets/blog Sabah Al Emarat .webp";
 import isdsPodiumImage from "../assets/blogs/ISDS/podium.webp";
-import isdsPodiumWideImage from "../assets/blogs/ISDS/podium-wide.webp";
 import isdsModeratorsImage from "../assets/blogs/ISDS/moderators.webp";
 import isdsRecognitionImage from "../assets/blogs/ISDS/session-recognition.webp";
 import diabeticFootImage from "../assets/Diabetic Foot blog .webp";
@@ -16,422 +15,400 @@ import americanBoardHero from "../assets/blogs/American Board/hero.webp";
 import americanBoardSigning from "../assets/blogs/American Board/img2.webp";
 import americanBoardTable from "../assets/blogs/American Board/img3.webp";
 import germanUniversityImage from "../assets/blogs/germany/signing.webp";
-import germanUniversityImage2 from "../assets/blogs/germany/signing-detail.webp";
-import germanUniversityImage3 from "../assets/blogs/germany/team.webp";
+import germanUniversityTeam from "../assets/blogs/germany/team.webp";
 
 export const blogPosts: BlogPost[] = [
   {
     id: "blog-12",
     slug: "german-university-scientific-collaboration-agreement",
+    searchTitle: "Agreement with the German University",
     title:
-      "Everlast Signs a Joint Scientific Collaboration Agreement with the German University",
+      "Everlast signs a joint scientific collaboration agreement with the German University",
     excerpt:
-      "On 3 February 2026, Dr. Christeen Youssef led the signing of a joint scientific collaboration agreement between Everlast Wellness Medical Center and the German University — a framework for exchanging knowledge, expertise and best practice in stem cell research and its modern applications in regenerative medicine.",
+      "Dr. Christeen Youssef led the signing on 3 February 2026. Everlast and the German University will share knowledge, expertise and best practice in stem cell research and its uses in regenerative medicine.",
     date: "03/02/2026",
     category: "PARTNERSHIP",
     readTime: "2 min",
     image: germanUniversityImage,
     // A portrait phone shot where the ceiling and the air-conditioning grilles
     // take the top half, so a centred crop of a wide frame is mostly ceiling.
-    //
-    // Anchored near the base in both frames, which is what puts the table, the
-    // papers and both signatories in shot — 85% rather than a flat 100%, so the
-    // crop keeps a margin of floor under the table instead of cutting on it.
-    // Worth knowing for the carousel: it is the taller frame and it spends its
-    // hold scaled up around its own centre, so late in a slide the drift takes
-    // the top of the crop and the signatories sit higher than they start.
+    // Anchored near the base, which puts the table, the papers and both
+    // signatories in shot. 85% rather than 100% keeps some floor under the table.
     imageFocus: "50% 85%",
-    // The closer signing shot floats beside the section on what the agreement
-    // actually covers. Squared off and anchored to the base: at its own 3:4 the
-    // top third is ceiling and air-conditioning grilles, which is a picture of
-    // the room rather than of the signing.
+    // signing-detail.webp is the same moment as the photograph above, so it is
+    // left out.
     figures: [
       {
-        section: "research-training-and-therapeutic-protocols",
-        image: germanUniversityImage2,
-        crop: "square",
-        focus: "50% 100%",
-        alt: "Dr. Christeen Youssef’s counterparts signing the collaboration agreement at Everlast Wellness Medical Center.",
+        section: "a-regional-hub-for-regenerative-medicine",
+        image: germanUniversityTeam,
+        alt: "Four of those present, at Everlast.",
       },
     ],
-    // The group photograph has no one passage it belongs to, so it is left for
-    // ArticleBody to place — which drops it into the closing section.
-    gallery: [germanUniversityImage3],
-    content: `On 3 February 2026, Dr. Christeen Youssef led the signing of a landmark scientific collaboration agreement between Everlast Wellness Medical Center and the German University. The partnership establishes a framework for the exchange of scientific knowledge, expertise and best practice in the field of stem cell research and its modern applications in regenerative medicine.
+    content: `On 3 February 2026, Dr. Christeen Youssef led the signing of a scientific collaboration agreement between Everlast Wellness Medical Center and the German University. The partnership sets up a framework for exchanging scientific knowledge, expertise and best practice in stem cell research and its uses in regenerative medicine.
 
-## Research, Training and Therapeutic Protocols
+## Research, training and therapeutic protocols
 
-The agreement focuses on collaborative research initiatives, joint training programmes, and the development of innovative therapeutic protocols that carry cutting-edge stem cell technologies into clinical practice. Dr. Christeen highlighted the importance of bridging academic research with practical medical application — so that discoveries in stem cell biology are translated into treatments that are safe and effective for the patient in front of you.
+The agreement covers collaborative research, joint training programmes, and the development of new therapeutic protocols that carry stem cell technologies into clinical practice. Dr. Christeen highlighted the importance of connecting academic research with medical practice, so that discoveries in stem cell biology are translated into treatments that are safe and effective for patients.
 
-The collaboration also opens the way for faculty and student exchanges, joint workshops and shared publications, so that what is learned moves between international scientific communities rather than staying inside one of them.
+The collaboration also opens the way for faculty and student exchanges, joint workshops and shared publications, so that what is learned moves between international scientific communities.
 
-## A Regional Hub for Regenerative Medicine
+## A regional hub for regenerative medicine
 
-Through this partnership Everlast reinforces its commitment to scientific excellence and innovation, positioning itself as a regional hub for advanced regenerative medicine research. Dr. Christeen emphasised that the collaboration will not only extend the centre’s research capability but also open access to state-of-the-art methodologies, contributing to the development of novel therapies across a range of medical conditions.
+Through this partnership Everlast reinforces its commitment to scientific work, and aims to serve as a regional hub for regenerative medicine research. Dr. Christeen emphasised that the collaboration will extend the centre’s research capability and open access to newer methods, contributing to the development of therapies across a range of medical conditions.
 
-## What the Agreement Represents
+## What the agreement represents
 
-By combining the strengths of Everlast and the German University, the agreement marks a significant step forward in advancing global stem cell research, improving clinical outcomes, and sustaining international collaboration in a field that is moving quickly. It sets the terms under which the two institutions will work as one research community rather than two that occasionally correspond.`,
+By combining the strengths of Everlast and the German University, the agreement is a step forward for stem cell research, for clinical outcomes, and for international collaboration in a field that is moving quickly. It sets the terms under which the two institutions will work as one research community.`,
   },
   {
     id: "blog-10",
     slug: "american-board-cooperation-agreement",
+    searchTitle: "Agreement with the American Board of Education",
     title:
-      "Everlast Signs a Joint Scientific Research and Training Agreement with the American Board of Education",
+      "Everlast signs a joint scientific research and training agreement with the American Board of Education",
     excerpt:
-      "On 9 February 2026 in Abu Dhabi, Dr. Christeen Youssef led the signing of a joint scientific and educational cooperation agreement between Everlast Wellness Medical Center and the American Board of Education — formalising the centre’s role in research, professional training and the clinical application of modern medical technologies.",
+      "Dr. Christeen Youssef led the signing in Abu Dhabi on 9 February 2026. The agreement covers research, professional training and the clinical use of modern medical technology at Everlast Wellness Medical Center.",
     date: "09/02/2026",
     category: "PARTNERSHIP",
     readTime: "2 min",
     image: americanBoardHero,
-    // The signing shot floats beside the first section, so the picture of the
-    // signing sits next to the paragraph about what was signed. No flat width:
-    // it is a 2:3 portrait, and ArticleFigure already runs those narrower than
-    // the landscapes so the copy can close back under them.
     figures: [
       {
         section: "evidence-based-practice-applied",
         image: americanBoardSigning,
         alt: "Dr. Christeen Youssef signing the cooperation agreement with the American Board of Education in Abu Dhabi.",
       },
+      {
+        section: "what-the-agreement-means-for-everlast",
+        image: americanBoardTable,
+        alt: "Both parties at the table during the signing at Everlast.",
+      },
     ],
-    // Which leaves the table shot to be placed, in the closing section.
-    gallery: [americanBoardTable],
-    content: `On 9 February 2026, Dr. Christeen Youssef led the signing of a landmark joint scientific and educational cooperation agreement between Everlast Wellness Medical Center and the American Board of Education in the Emirate of Abu Dhabi. This strategic partnership formalises Everlast’s role in advancing scientific research, professional training, and the implementation of modern medical technologies, creating a robust framework for collaboration between local and international experts.
+    content: `On 9 February 2026, Dr. Christeen Youssef led the signing of a joint scientific and educational cooperation agreement between Everlast Wellness Medical Center and the American Board of Education in the Emirate of Abu Dhabi. The partnership formalises Everlast’s role in scientific research, professional training and the use of modern medical technology, and gives local and international experts a framework for working together.
 
-## Evidence-Based Practice, Applied
+## Evidence-based practice, applied
 
-Under Dr. Christeen’s leadership, Everlast continues to integrate evidence-based clinical practice with pioneering applications in tissue engineering and regenerative medicine. The centre uses advanced technologies to develop innovative therapies, conduct clinical research, and train medical professionals in the latest protocols — so that practitioners and patients alike benefit from the most current approaches in the field.
+Under Dr. Christeen’s leadership, Everlast combines evidence-based clinical practice with work in tissue engineering and regenerative medicine. The centre develops therapies, conducts clinical research, and trains medical professionals in current protocols, so that practitioners and patients both benefit from up-to-date approaches in the field.
 
-## Education, Workshops and Mentorship
+## Education, workshops and mentorship
 
-The agreement also sets out the centre’s role in education: workshops, seminars and specialised training programmes designed to raise the skills of healthcare professionals in the UAE and beyond. Through knowledge exchange, mentorship and research collaboration, the partnership supports a new generation of clinicians and researchers fluent in modern regenerative therapies.
+The agreement also sets out the centre’s role in education: workshops, seminars and specialised training programmes designed to raise the skills of healthcare professionals in the UAE and beyond. Through knowledge exchange, mentorship and research collaboration, the partnership supports a new generation of clinicians and researchers in modern regenerative therapies.
 
-## The Only Accredited Centre of Its Kind in the UAE
+## What the agreement means for Everlast
 
-The collaboration underscores Everlast’s position as the only accredited centre in the UAE recognised for scientific research within its specialty. It reinforces the institution’s commitment to academic excellence, clinical innovation and international educational and research standards — and it places Abu Dhabi as a hub for advanced medical science and regenerative therapy in the region.`,
+The collaboration reinforces the centre’s commitment to academic work, clinical research, and international educational and research standards. It also supports Abu Dhabi’s place as a hub for medical science and regenerative therapy in the region.`,
   },
   {
     id: "blog-13",
     slug: "isds-regenerative-dermatology-leadership",
+    searchTitle: "Regenerative dermatology at ISDS 2025",
     title:
-      "International Scientific Leadership in Regenerative Dermatology at the 44th ISDS Annual Meeting",
+      "International scientific leadership in regenerative dermatology at the 44th ISDS Annual Meeting",
     excerpt:
-      "At the 44th Annual Meeting of the ISDS — International Society for Dermatologic & Aesthetic Surgery, in Abu Dhabi, Dr. Christeen Youssef delivered an international scientific lecture and hosted a specialised conference on advanced stem cell therapies and regenerative dermatology.",
-    // TODO(date): the stage banner gives the meeting as 16–18 October 2025 at the
-    // Hilton Yas Island; this is the opening day, not a confirmed lecture day.
-    // Set the actual one if it is known — the sort order, the article meta line
-    // and the sitemap all read this field.
-    date: "16/10/2025",
+      "At the annual meeting of the International Society for Dermatologic and Aesthetic Surgery in Abu Dhabi, Dr. Christeen Youssef gave a lecture and hosted a conference on stem cell therapy and regenerative dermatology.",
+    // The month alone. The meeting ran from 16 to 18 October 2025, and nobody has
+    // confirmed which day she spoke. Write it as DD/MM/YYYY once it is known.
+    date: "10/2025",
     category: "CONFERENCE",
-    readTime: "3 min",
+    readTime: "2 min",
     image: isdsPodiumImage,
-    // Anchored above centre in both frames: the podium and the speaker sit high
-    // in the source, so a wide crop taken from the middle keeps the stage floor
-    // and loses her.
+    // The podium and the speaker sit high in the source, so a wide crop taken
+    // from the middle keeps the stage floor and loses her.
     imageFocus: "50% 33%",
-    // The podium frame runs beside the section on what was presented, and the
-    // moderators frame beside the section on the exchange between them — each
-    // next to the passage it is evidence for. Which margin each takes is not
-    // set here; ArticleBody alternates them down the page.
+    // Each picture sits with the passage it is evidence for. podium-wide.webp is
+    // the same moment as the photograph above, so it is left out.
     figures: [
-      {
-        section: "stem-cells-and-tissue-engineering-in-clinical-practice",
-        image: isdsPodiumWideImage,
-        alt: "Dr. Christeen Youssef presenting at the ISDS podium in Abu Dhabi.",
-      },
       {
         section: "an-international-platform-for-exchange",
         image: isdsModeratorsImage,
         alt: "Dr. Christeen Youssef conferring with a fellow moderator between sessions.",
       },
+      {
+        section: "translational-research-and-responsible-governance",
+        image: isdsRecognitionImage,
+        alt: "Speakers and moderators of the session on trending treatments in cell therapy.",
+      },
     ],
-    // The recognition shot is left unplaced, and lands in the last section.
-    gallery: [isdsRecognitionImage],
-    content: `In October 2025, Dr. Christeen Youssef delivered an international scientific lecture and hosted a specialised conference in collaboration with the ISDS — International Society for Dermatologic & Aesthetic Surgery — at the Hilton Yas Island in Abu Dhabi, on the latest advances in stem cell therapy and regenerative dermatology.
+    content: `In October 2025, Dr. Christeen Youssef gave an international scientific lecture and hosted a specialised conference in collaboration with the ISDS, the International Society for Dermatologic and Aesthetic Surgery, at the Hilton Yas Island in Abu Dhabi. The subject was the latest work in stem cell therapy and regenerative dermatology.
 
-## Stem Cells and Tissue Engineering in Clinical Practice
+## Stem cells and tissue engineering in clinical practice
 
-Dr. Christeen presented a comprehensive account of the expanding role of stem cells and tissue engineering in modern clinical practice: in the management of chronic dermatological disease, autoimmune skin disorders, hair loss conditions, diabetic foot ulcers, burns and post-burn scarring.
+Dr. Christeen gave a full account of the expanding role of stem cells and tissue engineering in clinical practice: in the management of chronic dermatological disease, autoimmune skin disorders, hair loss conditions, diabetic foot ulcers, burns and post-burn scarring.
 
-She set out how regenerative medicine is transforming the traditional treatment paradigm — integrating cellular therapies, biomaterials and new protocols to improve tissue repair and long-term therapeutic outcome, rather than managing the presentation and accepting the result.
+She set out how regenerative medicine is changing the approach to treatment, by combining cell therapies, biomaterials and new protocols with the aim of improving tissue repair and long-term outcome.
 
-## An International Platform for Exchange
+## An international platform for exchange
 
-The conference gave leading dermatologists, aesthetic surgeons and researchers a platform for exchanging expertise, discussing emerging technology and examining evidence-based approaches in advanced dermatologic and aesthetic treatment. Dr. Christeen took part in the session on trending treatments in cell therapy and its regenerative medicine overview.
+The conference gave dermatologists, aesthetic surgeons and researchers a platform for exchanging expertise, discussing emerging technology and examining evidence-based approaches in dermatologic and aesthetic treatment. Dr. Christeen took part in the session on trending treatments in cell therapy and its regenerative medicine overview.
 
-Through this high-level collaboration, Everlast Wellness Medical Center further strengthened its position as a research-driven institution committed to scientific excellence, international cooperation, and the advancement of innovative, patient-centred regenerative therapy — in the UAE and on a global scale.
+Through this collaboration, Everlast Wellness Medical Center strengthened its work as a research-driven institution, committed to international cooperation and to patient-centred regenerative therapy in the UAE and beyond.
 
-## Education, Publication and Standardised Protocols
+## Education, publication and standardised protocols
 
-The event also underlined the importance of multidisciplinary collaboration in accelerating scientific progress within regenerative medicine. Dr. Christeen underscored the need for continuous medical education, structured research publication, and the development of standardised treatment protocols — which is what safety, efficacy and long-term patient benefit actually rest on.
+The event also underlined how much progress in regenerative medicine depends on different disciplines working together. Dr. Christeen underscored the need for continuous medical education, structured research publication and standardised treatment protocols, which safety, efficacy and long-term patient benefit all rest on.
 
-The meeting reinforced Abu Dhabi’s growing role as a regional hub for advanced dermatological research and stem cell innovation, reflecting a shared vision of integrating academic excellence with clinical application to raise standards of care across the region.
+The meeting reinforced Abu Dhabi’s growing role as a regional hub for dermatological research and stem cell work, bringing academic and clinical practice together to raise standards of care across the region.
 
-## Translational Research and Responsible Governance
+## Translational research and responsible governance
 
-The conference further emphasised the strategic importance of building sustainable international research networks, and of partnership between academic institutions, clinical centres and industry. Dr. Christeen highlighted the necessity of translational research — turning laboratory discovery into clinically applicable therapy — as the only route to measurable patient impact.
+The conference further emphasised the importance of building lasting international research networks, and of partnership between academic institutions, clinical centres and industry. Dr. Christeen highlighted the need for translational research, the work of turning laboratory discovery into therapy that can be used in the clinic.
 
-She also stressed the role of ethical governance, regulatory alignment and quality assurance in advancing stem cell and regenerative treatment responsibly. Taken together, the engagement raised the level of professional dialogue and contributed to positioning Abu Dhabi as a forward-thinking centre for innovation in regenerative dermatology and advanced aesthetic medicine.`,
+She also stressed the role of ethical governance, regulatory alignment and quality assurance in advancing stem cell and regenerative treatment responsibly.`,
   },
   {
     id: "blog-2",
     slug: "sabah-al-emarat-revolutionary-scarfree",
+    searchTitle: "Tissue bioengineering for burn scars",
     title:
-      'Dr. Christeen on "Sabah Al Emarat": Revolutionary Scar-Free Burn Healing',
+      "Dr. Christeen on “Sabah Al Emarat”: tissue bioengineering for burn scars",
     excerpt:
-      'Dr. Christeen, owner of Everlast Wellness Medical Center, recently shared a groundbreaking advancement in burn scar treatment on the "Sabah Al Emarat" TV program. Discover how tissue bio-engineering is rewriting the lives of burn survivors.',
+      "Dr. Christeen Youssef, founder of Everlast Wellness Medical Center, spoke on the television programme “Sabah Al Emarat” about using tissue bioengineering to treat burn scars.",
     date: "01/06/2025",
     category: "MEDIA",
-    readTime: "8 min",
+    readTime: "4 min",
     image: sabahAlEmaratImage,
-    content: `Dr. Christeen, owner of Everlast Wellness Medical Center, recently shared a groundbreaking advancement in burn scar treatment on the "Sabah Al Emarat" TV program. Discover how tissue bio-engineering is rewriting the lives of burn survivors, offering renewed hope and confidence.
+    content: `Dr. Christeen, founder of Everlast Wellness Medical Center, spoke on the television programme “Sabah Al Emarat” about treating burn scars with tissue bioengineering. This article sets out what the method is, what it aims to do, and the questions patients ask about it.
 
-## Understanding Tissue Bio-Engineering for Burn Scars
+## Understanding tissue bioengineering for burn scars
 
-Tissue bio-engineering represents a modern leap in regenerative medicine, leveraging the body's innate ability to regenerate and heal skin tissue. This technique stimulates natural skin regrowth by combining biological materials with components from the patient's body.
+Tissue bioengineering is a branch of regenerative medicine. It works with the body’s own ability to repair skin, by combining biological materials with components taken from the patient’s body. It aims to:
 
-- It harnesses the body's own healing powers.
-- It promotes faster and more complete recovery.
-- Effective for treating diabetic foot ulcers.
-- Patients experience improved mental health due to less pain and faster results.
+- Support the skin’s own healing.
+- Help recovery happen faster and more completely.
+- Reduce pain, which can also ease the distress that scars cause.
 
-## How Does Tissue Bioengineering Work?
+The same approach is being studied for diabetic foot ulcers.
 
-Imagine your skin as a house that needs repair. Instead of using foreign materials, tissue bio-engineering uses the original "bricks" (skin cells) and "building supplies" (growth factors) from your body to rebuild.
+## How does tissue bioengineering work?
 
-- Growth factors regulate skin cell growth, preventing abnormal scar formation.
-- Controlled lasers and biological scaffolds guide skin regeneration.
-- The method restores skin layers, including collagen, nerves, and blood vessels.
-- This creates flexible, natural-looking skin without restricting movement.
+Imagine your skin as a house that needs repair. Tissue bioengineering sets out to rebuild it with the original “bricks” (skin cells) and “building supplies” (growth factors) from your own body.
 
-## Clinical Advantages of Bio-Tissue Engineering
+- Growth factors regulate how skin cells grow, which is meant to limit abnormal scar formation.
+- Controlled lasers and biological scaffolds guide the regeneration of the skin.
+- The method works on the layers of the skin, including collagen, nerves and blood vessels.
+- The aim is flexible, natural-looking skin that does not restrict movement.
 
-The clinical benefits are immense:
+## Possible clinical advantages
 
-- Reduced Risk of Infection: Less invasive means lower infection rates.
-- Improved Mobility: Ideal for scars near joints or on the face.
-- Shorter Treatment Times: Accelerates healing and recovery.
-- Psychological Well-Being: Visible improvements uplift patient spirits.
-- Cost-Effective: Minimizes hospital stays and the need for extensive care.
+Compared with more invasive treatment, the method may offer:
 
-## Transformative Psychological and Social Impact
+- Lower risk of infection: The procedure is less invasive.
+- Better mobility: It can be used for scars near joints or on the face.
+- Shorter treatment: Healing and recovery may take less time.
+- Psychological well-being: A visible improvement can lift a patient’s spirits.
+- Lower cost: It may mean less time in hospital and less extensive care.
 
-Burn survivors often struggle with trauma, isolation, and diminished self-esteem. Tissue engineering addresses not just the physical scars but also the emotional wounds.
+## Psychological and social effects
 
-Consider the story of "Yousef" (not his real name), who suffered severe chest scars and profound psychological distress. Through dedicated treatment sessions, he rediscovered hope and a desire to help others facing similar struggles.
+Burn survivors often struggle with trauma, isolation and low self-esteem, so their care has to consider the emotional wounds along with the physical scars.
 
-## Economic Advantages
+Consider the story of “Yousef” (not his real name), who suffered severe chest scars and profound psychological distress. Over his treatment sessions he found hope again, and a wish to help others facing similar struggles.
 
-Compared to traditional methods, bio-tissue engineering is economically sound:
+## Economic considerations
 
-- Shorter hospital stays reduce costs.
-- Fewer surgeries save money.
-- Faster recovery means patients return to work sooner.
-- It reduces the overall strain on healthcare resources.
+Compared with traditional methods, tissue bioengineering may cost less overall, through:
 
-## Practical Advice
+- Shorter hospital stays.
+- Fewer operations.
+- An earlier return to work.
+- Less strain on healthcare resources.
 
-- Tissue Bioengineering offers a revolutionary approach to scarless burn healing.
-- Early treatment leads to better results, but older scars can also benefit.
-- It is a safe, minimally invasive, and psychologically supportive treatment.
-- Seek specialists familiar with advanced regenerative therapies.
-- Follow treatment protocols closely for optimal outcomes.
+## Practical advice
 
-## Frequently Asked Questions (FAQ)
+- Early treatment tends to give better results. Older scars may also benefit.
+- The method is minimally invasive. Ask about its risks as well as its benefits.
+- Look for a specialist who has experience of regenerative therapies.
+- Follow the treatment plan closely.
+- How much a scar improves differs from person to person.
 
-### How is bio-tissue engineering different from traditional scar treatments?
+## Frequently asked questions
 
-Unlike traditional methods, bio-tissue engineering uses the patient's own cells and growth factors to regenerate skin naturally without surgery or skin grafts.
+### How is tissue bioengineering different from traditional scar treatment?
 
-### Can bio-tissue engineering improve old burn scars?
+It uses the patient’s own cells and growth factors to help the skin regenerate, with the aim of avoiding surgery and skin grafts.
 
-Yes, this technique can improve scars regardless of age by softening and regenerating skin layers using nanotechnology.
+### Can tissue bioengineering improve old burn scars?
 
-### Is this approach effective for all types of burns?
+It may. The treatment works by softening and regenerating layers of the skin, and older scars can respond, although an early start tends to give better results.
 
-It is effective for thermal, chemical, and radiation burns, restoring both the appearance and functionality of the skin.
+### Which types of burn is it used for?
+
+Thermal, chemical and radiation burns. The aim is to improve both how the skin looks and how it moves.
 
 ### When is the best time to begin treatment after a burn?
 
-Early intervention yields the best results, but treatment can still be effective for older scars.
+As early as possible. Treatment may still help older scars.
 
-### Can bio-tissue engineering restore movement affected by burn scars?
+### Can tissue bioengineering restore movement affected by burn scars?
 
-Yes, it can restore skin flexibility and joint function by regenerating natural tissue and reducing scar-related tightness.
+It may improve flexibility and joint movement, by reducing the tightness that comes from the scar.
 
 ### What are the psychological benefits of this treatment?
 
-Patients often experience improved self-esteem, reduced trauma, and enhanced social integration due to better cosmetic results and faster healing.
+Patients may feel more at ease with themselves and with other people as a scar improves.
 
-### How does this treatment impact healthcare costs?
+### How does this treatment affect healthcare costs?
 
-By reducing the need for surgeries, hospital stays, and extensive care, bio-tissue engineering helps lower costs for patients and the healthcare system.
+It may lower them, for patients and for the healthcare system, where it reduces the need for surgery, hospital stays and extensive care.
 
-### Are multiple treatment sessions required for optimal results?
+### Is more than one treatment session needed?
 
-Treatment is tailored to each patient's needs, often involving several sessions over a period of weeks or months for the best possible results.
-
-You can watch the full episode through this link`,
+Often. Treatment is planned around each patient, and can involve several sessions over a period of weeks or months.`,
   },
   {
     id: "blog-3",
     slug: "svf-diabetic-foot-treatment",
+    searchTitle: "Stromal vascular fraction for diabetic foot",
     title:
-      "The Role of Stromal Vascular Fraction (SVF) in the Treatment of Diabetic Foot: A Promising Therapeutic Approach",
+      "The role of stromal vascular fraction (SVF) in the treatment of diabetic foot: a promising therapeutic approach",
     excerpt:
-      "Based on Dr. Christeen's speech at the 16th Abu Dhabi Wound Care Conference (ADWCC) 2025. Discover how SVF therapy offers new hope for patients with diabetic foot ulcers, significantly increasing healing rates and helping avoid amputation.",
+      "From Dr. Christeen Youssef’s talk at the 16th Abu Dhabi Wound Care Conference in 2025: what stromal vascular fraction is, how it is given, and what a study of 63 patients with diabetic foot ulcers reported.",
     date: "15/03/2025",
     category: "CONFERENCE",
     readTime: "5 min",
     image: diabeticFootImage,
-    // From the 63-patient study the talk is built on, quoted below.
+    // From the paper in `studies` below. Not everyone treated was seen again, so
+    // each result says how many it is out of.
     stats: [
-      { value: "63", label: "patients with chronic, non-healing ulcers" },
-      { value: "51", label: "achieved full wound closure within six months" },
-      { value: "50", label: "still fully healed at one year" },
-      { value: "10cm²", label: "wounds and larger responded positively" },
+      { value: "63", label: "patients treated, with ulcers that had not healed" },
+      { value: "51", label: "of the 59 seen at six months had full wound closure" },
+      { value: "50", label: "of the 54 seen at one year were fully healed" },
     ],
-    content: `Based on Dr. Christeen's speech at the 16th Abu Dhabi Wound Care Conference (ADWCC) 2025, organized by the IWCG.
+    content: `Based on Dr. Christeen’s talk at the 16th Abu Dhabi Wound Care Conference (ADWCC) 2025, organised by the IWCG.
 
-## Why Diabetic Foot Ulcers Deserve Serious Attention?
+## Why diabetic foot ulcers deserve serious attention
 
-Diabetic foot ulcers are among the most serious complications for people with diabetes. These wounds are slow to heal due to poor blood flow and nerve damage, making them prone to infection, long hospital stays, and, in severe cases, amputation. Traditional treatments—like dressings, antibiotics, and debridement—often do not heal these ulcers quickly or completely, especially in chronic cases.
+Diabetic foot ulcers are among the most serious complications for people with diabetes. These wounds are slow to heal because of poor blood flow and nerve damage, which makes them prone to infection, long hospital stays and, in severe cases, amputation. Traditional treatments such as dressings, antibiotics and debridement often do not heal these ulcers quickly or completely, especially in chronic cases.
 
-## What Is SVF (Stromal Vascular Fraction)?
+## What is SVF (stromal vascular fraction)?
 
-Stromal Vascular Fraction (SVF) is a mixture of regenerative cells taken from a patient's own fat tissue. SVF contains:
+Stromal vascular fraction (SVF) is a mixture of regenerative cells taken from a patient’s own fat tissue. SVF contains:
 
 - Mesenchymal stem cells (MSCs) that can become different cell types
 - Growth factors that stimulate tissue repair
 - Cytokines that regulate immune response
-- Other healing-promoting cells
+- Other cells that support healing
 
-The collection and injection process is quick and minimally invasive. SVF is usually injected around the wound site to support healing.
+The fat is collected in a minimally invasive procedure, and the SVF is usually injected around the wound to support healing.
 
-## How SVF Heals Diabetic Foot Ulcers?
+## How SVF may help diabetic foot ulcers heal
 
-SVF works in several ways to encourage wound healing:
+SVF is thought to support wound healing in several ways:
 
-- **Promotes New Blood Vessels:** SVF stimulates angiogenesis (formation of new blood vessels), improving circulation to the wound, a critical factor for healing in diabetic patients.
-- **Reduces Inflammation:** SVF contains immune cells that help reduce chronic inflammation, creating a better environment for healing.
-- **Regenerates Tissue:** SVF activates skin cells, increases collagen production, and supports tissue regeneration, helping wounds close faster and stronger.
-- **Enhances Oxygen and Nutrient Delivery:** Improved blood flow means better oxygen and nutrient delivery, which is essential for tissue repair.
+- **New blood vessels:** SVF stimulates angiogenesis, the formation of new blood vessels, to improve circulation to the wound.
+- **Less inflammation:** SVF contains immune cells that help to calm chronic inflammation.
+- **Tissue regeneration:** SVF activates skin cells and supports collagen production, which a wound needs in order to close.
+- **Oxygen and nutrients:** Better blood flow brings more of both to the wound.
 
-## Clinical Evidence: What the Research Says
+## Clinical evidence: what the research says
 
-A major clinical study involving 63 patients with chronic, non-healing diabetic foot ulcers (all at risk of amputation) found that:
+A phase I trial published in 2021 treated 63 patients with chronic diabetic foot ulcers, all of them candidates for amputation: [Carstens and colleagues, Stem Cells Translational Medicine](https://doi.org/10.1002/sctm.20-0497). The fat was collected by liposuction under local anaesthetic. It reported that:
 
-- 51 patients achieved full wound closure within 6 months.
-- 8 more had at least 75% improvement.
-- After one year, 50 maintained complete healing, and 4 showed over 85% closure.
-- No serious side effects were reported, even in patients with large ulcers.
-- Doppler ultrasound confirmed improved blood flow in treated areas.
-- Even wounds over 10 cm² responded positively, showing that SVF works for various ulcer sizes.
+- At six months, 51 of the 59 patients seen had full wound closure, and the other 8 had at least 75% closure.
+- At one year, 50 of the 54 patients seen were fully healed, and the other 4 had at least 85% healing.
+- No serious adverse events related to the treatment were reported.
+- Doppler ultrasound, done in some of the patients, showed changes in keeping with better blood flow.
+- Nearly all of the ulcers over 10 cm² had closed by 85% or more at six months.
 
-These results indicate that SVF can be safely used to treat chronic diabetic foot ulcers, with evidence of efficacy and mechanisms of action that include vascular repair and angiogenesis.
+The trial had no comparison group, so it cannot show how SVF compares with other treatment. Its authors say that larger, randomised trials are needed.
 
-## Why SVF Is a Game-Changer
+## Why SVF is of interest
 
-- **Minimally Invasive:** Uses the patient's fat-derived cells, no surgery or artificial implants.
-- **Time-Efficient:** SVF can be collected and injected in a single outpatient visit.
-- **Safe and Practical:** Suitable for resource-limited settings; does not require hospitalization.
-- **Targets the Root Cause:** SVF improves circulation and promotes regeneration, not just symptom relief.
+- **Minimally invasive:** It uses cells from the patient’s own fat, collected in a small procedure, and no artificial implant.
+- **One visit:** SVF can be collected and injected in a single outpatient visit.
+- **Few requirements:** It can be done where resources are limited, and does not require a hospital stay.
+- **Aimed at the cause:** It is intended to improve circulation and regeneration as well as relieve symptoms.
 
-## Key Takeaways for Patients and Caregivers
+## Key takeaways for patients and caregivers
 
-- SVF therapy is a safe and effective option for chronic, non-healing diabetic foot ulcers.
-- It significantly increases healing rates and may help avoid amputation.
-- SVF therapy is showing potential to become a new standard in diabetic foot care worldwide.
+- SVF therapy is being studied for chronic, non-healing diabetic foot ulcers.
+- In one early trial, most of the patients who were followed up had healed at six months.
+- That trial had no comparison group, and larger studies are still needed.
+- A medical consultation is needed to find out whether it is suitable.
 
-## Frequently Asked Questions (FAQ)
+## Frequently asked questions
 
 ### What is SVF, and how is it collected?
 
-SVF is a blend of healing cells taken from a small amount of the patient's fat. The fat is processed, and the SVF is reinjected around the wound to support healing.
+SVF is a blend of healing cells taken from a small amount of the patient’s fat. The fat is processed, and the SVF is injected around the wound to support healing.
 
 ### Is SVF therapy safe?
 
-Yes. Clinical studies show SVF therapy is generally safe, with no serious side effects reported. Minor discomfort or swelling may occur at the injection site.
+The trial described above reported no serious adverse events related to the treatment. It was a small trial, so it cannot rule out rarer ones.
 
-### How does SVF compare to traditional treatments?
+### How does SVF compare with traditional treatments?
 
-SVF leads to faster and more complete healing, especially in patients who haven't responded to standard therapies.
+This is not settled. The trial above treated chronic ulcers that had not healed, and most of those followed up closed, but SVF was not compared with another treatment.
 
 ### Who is a candidate for SVF therapy?
 
 Patients with chronic or non-healing diabetic foot ulcers, especially those at risk of amputation, may benefit. Medical consultation is needed to confirm suitability.
 
-### How is SVF administered for diabetic foot ulcers?
+### How is SVF given for diabetic foot ulcers?
 
-SVF is injected around the wound and sometimes along the arteries of the foot to promote healing and improve blood flow.
+SVF is injected around the wound and sometimes along the arteries of the foot, to support healing and improve blood flow.
 
-### Are there any risks or side effects with SVF therapy?
+### What are the risks and side effects of SVF therapy?
 
-No major side effects have been reported in clinical studies. Minor risks, such as infection or discomfort at the injection site, are possible but rare.
+Discomfort or swelling may occur at the injection site, and infection is possible. Collecting the fat is a procedure in itself, so ask about its risks as well.
 
 ### Can SVF therapy prevent amputation in diabetic foot patients?
 
-Yes, studies suggest that SVF therapy can help prevent limb loss by promoting healing in wounds that would otherwise require amputation.
+It may lower the risk by helping a wound to heal, but nobody can promise it. Every patient in the trial above was a candidate for amputation. Most of those followed up healed, and three had early amputations.
 
-## A New Era in Diabetic Wound Healing
+## Where the research goes next
 
-SVF therapy offers new hope to patients with diabetic foot ulcers. It is safe, minimally invasive, and backed by scientific evidence. As more clinics adopt this approach, SVF may soon become a standard treatment, helping more people heal and avoid amputation.`,
+SVF therapy is a minimally invasive approach to diabetic foot ulcers that have been hard to heal. If larger trials confirm the early results, it may become part of standard treatment.`,
   },
   {
     id: "blog-4",
     slug: "international-conference-journals",
-    title: "International Conference Journals",
+    title: "International conference journals",
     excerpt:
-      "Active member of the international healthcare community with a passion on furthering standards of excellence in Aesthetic Dermatology spearheading clinically proven and safe best practices. Dynamic mentor dedicated to influencing positive change.",
+      "Dr. Christeen Youssef’s part in the international healthcare community, as a peer adviser, consultant and educator on safe practice in aesthetic dermatology.",
     date: "09/01/2024",
     category: "CONFERENCE",
     readTime: "1 min",
     image: internationalConferenceImage,
-    content: `Active member of the international healthcare community with a passion on furthering standards of excellence in Aesthetic Dermatology spearheading clinically proven and safe best practices. Dynamic mentor dedicated to influencing positive change as a peer adviser, consultant, and healthcare educator.`,
+    content: `Dr. Christeen Youssef is an active member of the international healthcare community, as a peer adviser, consultant and healthcare educator. She works to raise standards in aesthetic dermatology through safe, clinically proven practice.`,
   },
   {
     id: "blog-5",
     slug: "success-story-client-everlast",
-    title: "A Success Story: A Client of Everlast Wellness Medical Center",
+    title: "A success story: a client of Everlast Wellness Medical Center",
     excerpt:
-      "An active member of the international healthcare community with a passion for furthering standards of excellence in Aesthetic Dermatology. Dynamic mentor dedicated to influencing positive change.",
+      "A video that tells the story of a client of Everlast Wellness Medical Center.",
     date: "01/06/2025",
     category: "TESTIMONIAL",
     readTime: "1 min",
     image: successStoryImage,
-    content: `An active member of the international healthcare community with a passion for furthering standards of excellence in Aesthetic Dermatology spearheading clinically proven and safe best practices. Dynamic mentor dedicated to influencing positive change as a peer adviser, consultant, and healthcare educator.
-
-## Client Testimonial
-
-An active member of the international healthcare community with a passion for furthering standards of excellence in Aesthetic Dermatology spearheading clinically proven and safe best practices. Dynamic mentor dedicated to influencing positive change as a peer adviser, consultant, and healthcare educator.
-
-## Watch the Full Story
-
-You can watch the full success story through this link: [https://www.youtube.com/watch?v=BAC-q8VhDQY](https://www.youtube.com/watch?v=BAC-q8VhDQY)`,
+    content: `This video tells the story of a client of Everlast Wellness Medical Center. [Watch it on YouTube](https://www.youtube.com/watch?v=BAC-q8VhDQY)`,
   },
   {
     id: "blog-6",
     slug: "botulinum-neurotoxin-consensus",
-    title:
-      "Dr. Christeen Youssef's Pioneering Work in Botulinum Neurotoxin Research Now on PubMed",
+    title: "Middle East consensus on botulinum neurotoxin",
     excerpt:
-      "Consensus Statement on the Use of Botulinum Neurotoxin in the Middle East. A multinational group of ten key opinion leaders, experts in facial plastic surgery and dermatology, convened the Middle East Aesthetics Consensus Group.",
+      "A published consensus statement on the use of botulinum neurotoxin in the Middle East, with Dr. Christeen Youssef among its authors. The abstract, its references and links to the paper.",
     date: "01/06/2025",
     category: "RESEARCH",
-    readTime: "8 min",
+    readTime: "2 min",
     image: botulinumResearchImage,
-    content: `## Consensus Statement on the Use of Botulinum Neurotoxin in the Middle East
+    content: `Dr. Christeen Youssef is one of the thirteen authors of this consensus statement, published in October 2023 in Clinical, Cosmetic and Investigational Dermatology. [Read the full paper](https://doi.org/10.2147/CCID.S420921) or [see its PubMed record](https://pubmed.ncbi.nlm.nih.gov/37869533/).
+
+Ali S, Al Bukhari F, Al Nuaimi K, Elenany H, Fakih-Gomez N, Ghannam S, Haidar R, Isse N, Labib N, Mosahebi A, Ravichandran S, Turkmani MG, Youssef C. Consensus statement on the use of botulinum neurotoxin in the Middle East. Clin Cosmet Investig Dermatol. 2023;16:2899–2909.
+
+## Consensus statement on the use of botulinum neurotoxin in the Middle East
 
 ### Abstract
 
 Background: Aesthetic minimally invasive procedures have become very popular and culturally acceptable among Middle Eastern populations. Botulinum neurotoxin type A (BoNTA) is a valuable treatment modality for many cosmetic as well as therapeutic indications. The presence of BoNTA in our toolkit has revolutionized the field of aesthetic medicine to the point where it is now one of the most commonly performed cosmetic procedures worldwide. This consensus considers popular on- and off-label BoNTA indications in the Middle East.
 
-Methods: A multinational group of ten key opinion leaders, experts in facial plastic surgery and dermatology, convened the Middle East Aesthetics Consensus Group and reviewed the aesthetic applications of BoNTA. Recommendations and position statements were drafted based on the integration of the panel's clinical experience with published data, targeted to the practices implemented in the Middle Eastern and the global population.
+Methods: A multinational group of ten key opinion leaders, experts in facial plastic surgery and dermatology, convened the Middle East Aesthetics Consensus Group and reviewed the aesthetic applications of BoNTA. Recommendations and position statements were drafted based on the integration of the panel’s clinical experience with published data, targeted to the practices implemented in the Middle Eastern and the global population.
 
-Results: Guidance statements are presented covering Middle Eastern facial characteristics and beauty ideals, BoNTA characteristics, pre-operative counselling, treatment indications and anatomical considerations, off-label and special uses including high-dose recommendations, and post-treatment advice. Throughout, an evidence-based approach to selection of products and injection techniques is provided, supplemented by the experts' advice on injections dosages and placement.
+Results: Guidance statements are presented covering Middle Eastern facial characteristics and beauty ideals, BoNTA characteristics, pre-operative counselling, treatment indications and anatomical considerations, off-label and special uses including high-dose recommendations, and post-treatment advice. Throughout, an evidence-based approach to selection of products and injection techniques is provided, supplemented by the experts’ advice on injections dosages and placement.
 
-Conclusion: This consensus reflects the knowledge and expertise of physicians practicing in the Middle East. The panel acknowledged the use of on-label indications and variability in the toxin formulations and immunogenicity and agreed upon a wide use of "off-label" indications.
+Conclusion: This consensus reflects the knowledge and expertise of physicians practicing in the Middle East. The panel acknowledged the use of on-label indications and variability in the toxin formulations and immunogenicity and agreed upon a wide use of “off-label” indications.
 
 Keywords: Middle East; aesthetic use; botulinum neurotoxin type A; consensus.
 
@@ -461,7 +438,7 @@ Keywords: Middle East; aesthetic use; botulinum neurotoxin type A; consensus.
 - Frevert J. Pharmaceutical, biological, and clinical properties of botulinum neurotoxin type A products. Drugs R D. 2015;15(1):1–9.
 - Carruthers A, Carruthers J, Cohen JL. Dilution volume of botulinum toxin type A for the treatment of glabellar rhytides: does it matter? Dermatol Surg. 2007;33(1):S97–S104.
 - Trindade De Almeida AR, Secco LC, Carruthers A. Higher dilution associated with higher diffusion and less efficacy. Dermatol Surg. 2011;37(H):1553–1565.
-- Cohen JL, Ozog DM, Editors. Botulinum Toxins: Cosmetic and Clinical Applications. First ed. JohnWiley & Sons Ltd; 2017.
+- Cohen JL, Ozog DM, Editors. Botulinum Toxins: Cosmetic and Clinical Applications. First ed. John Wiley & Sons Ltd; 2017.
 - Kaidbey KH, Agin PP, Sayre RM, Kligman AM. Photoprotection by melanin, a comparison of black and Caucasian skin. J Am Acad Dermatol. 1979;1(3):249–260.
 - Yi KH, Lee JH, Hu HW, Kim HJ. Anatomical proposal for botulinum neurotoxin injection for glabellar frown lines. Toxins. 2022;14(4):268.
 - Amiri L, Galadari H, Al Mugaddam F, Souid AK, Stip E, Javaid SF. Perception of cosmetic procedures among Middle Eastern Youth. J Clin Aesthet Dermatol. 2021;14(12):E74–E83.
@@ -477,57 +454,97 @@ Keywords: Middle East; aesthetic use; botulinum neurotoxin type A; consensus.
   {
     id: "blog-7",
     slug: "advance-thread-lifting-techniques",
-    title: "Dr.Christeen Youssef – Advance Thread Lifting Techniques",
+    searchTitle: "Advanced thread lifting techniques",
+    title: "Dr. Christeen Youssef: advanced thread lifting techniques",
     excerpt:
-      "Active member of the international healthcare community with a passion on furthering standards of excellence in Aesthetic Dermatology spearheading clinically proven and safe best practices.",
+      "Thread lifting at conference, and Dr. Christeen Youssef’s work towards safe, clinically proven practice in aesthetic dermatology.",
     date: "01/06/2025",
     category: "CONFERENCE",
     readTime: "1 min",
     image: advanceThreadImage,
-    content: `Active member of the international healthcare community with a passion on furthering standards of excellence in Aesthetic Dermatology spearheading clinically proven and safe best practices. Dynamic mentor dedicated to influencing positive change as a peer adviser, consultant, and healthcare educator.`,
+    content: `Dr. Christeen Youssef is an active member of the international healthcare community, as a peer adviser, consultant and healthcare educator. She works to raise standards in aesthetic dermatology through safe, clinically proven practice.`,
   },
   {
     id: "blog-8",
     slug: "hands-on-laser-ebd-teaching-courses",
-    title:
-      "Exploring the Exciting Sessions of Hands-On Laser and EBD Teaching Courses",
+    searchTitle: "Laser and EBD teaching courses",
+    title: "Hands-on laser and EBD teaching courses: what the sessions cover",
     excerpt:
-      "Hands-on laser and EBD teaching courses offer participants a unique opportunity to delve into the world of laser technology and evidence-based design principles.",
+      "What the hands-on courses in lasers and energy-based devices (EBD) cover: how light acts on tissue, laser safety, hair removal, vascular and pigmented lesions, and skin rejuvenation.",
     date: "08/01/2024",
     category: "WORKSHOP",
-    readTime: "4 min",
+    readTime: "3 min",
     image: ebdTeachingImage,
-    gallery: [ebdTeachingImage2, ebdTeachingImage3],
+    figures: [
+      {
+        section: "laser-tissue-interaction",
+        image: ebdTeachingImage2,
+        alt: "Two participants outside the lecture hall.",
+      },
+      {
+        section: "laser-hair-removal",
+        image: ebdTeachingImage3,
+        alt: "Two participants between sessions.",
+      },
+    ],
     content: `## Introduction
 
-Hands-on laser and EBD (Evidence-Based Design) teaching courses offer participants a unique opportunity to delve into the world of laser technology and evidence-based design principles. In this blog post, we will explore some of the exciting sessions that are typically included in these courses. From laser tissue interaction energy-based devices, these sessions provide valuable insights and practical skills that enable educators to enhance their teaching methodologies and create optimal learning environments.
+Hands-on teaching courses in lasers and energy-based devices (EBD) introduce participants to laser technology and how it is used. This article goes through the sessions that are typically included. From laser tissue interaction to energy-based devices, each one offers practical skills that educators can take into their own teaching.
 
-## Laser Tissue Interaction
+## Laser tissue interaction
 
-Understanding the fundamental principles of laser tissue interaction is crucial for utilizing laser technology effectively. In this session, participants learn about the interaction between lasers and various types of tissues. They explore topics such as laser absorption, scattering, and thermal effects on different tissue structures. By gaining insights into laser tissue interaction, educators can better comprehend the applications and limitations of laser technology in medical, cosmetic, and research fields.
+Understanding the principles of laser tissue interaction is essential for using laser technology effectively. In this session, participants learn how lasers act on different types of tissue. They explore absorption, scattering and thermal effects on different tissue structures. This helps educators to understand the applications and limitations of laser technology in medical, cosmetic and research fields.
 
-## Laser Safety
+## Laser safety
 
-Laser safety is of paramount importance when working with such powerful and versatile technology. In this session, participants are trained in laser safety protocols, emphasizing the importance of proper handling, maintenance, and protective measures. They learn about laser classifications, personal protective equipment (PPE), and safety guidelines to ensure a secure working environment. This knowledge enables educators to prioritize the safety of themselves and their students when incorporating lasers into their teaching.
+Safety comes first with technology this powerful. In this session, participants are trained in laser safety protocols, with an emphasis on proper handling, maintenance and protective measures. They learn about laser classifications, personal protective equipment (PPE), and the safety guidelines that keep a working environment secure. Educators can then protect themselves and their students when they bring lasers into their teaching.
 
-## Photo Thermolysis
+## Photothermolysis
 
-Photo thermolysis is a key concept in laser technology that involves selective destruction of specific target tissues using laser energy. This session focuses on the principles and applications of photo thermolysis in various dermatological and medical procedures. Participants gain insights into the different types of lasers used for specific treatments and understand the factors influencing treatment parameters such as Florence, pulse duration, and spot size. This knowledge equips educators to discuss and teach the applications of photo thermolysis effectively.
+Photothermolysis is a key concept in laser technology: the selective destruction of specific target tissues using laser energy. This session covers its principles and its applications in dermatological and medical procedures. Participants learn which lasers are used for specific treatments, and what affects treatment parameters such as fluence, pulse duration and spot size.
 
-## Laser Hair Removal
+## Laser hair removal
 
-Laser hair removal is one of the most widely recognized applications of laser technology in the cosmetic field. In this session, participants learn about the science behind laser hair removal, including the targeting of melanin in hair follicles for selective destruction. They explore different laser systems and techniques employed for hair removal, as well as pre- and post-treatment care. Educators can incorporate this knowledge to introduce the concepts and process of laser hair removal to students interested in dermatology or cosmetic procedures.
+Laser hair removal is one of the most widely known applications of laser technology in the cosmetic field. In this session, participants learn the science behind it, including how melanin in the hair follicle is targeted for selective destruction. They explore the laser systems and techniques used, and the care needed before and after treatment.
 
-## Vascular Lesions, Pigmented Lesions, and Rejuvenation
+## Vascular lesions, pigmented lesions and rejuvenation
 
-This session focuses on the treatment of vascular and pigmented lesions, as well as skin rejuvenation using laser technology. Participants learn about the principles of selective photo thermolysis and the specific lasers used for these treatments. They explore various types of vascular and pigmented lesions, such as port-wine stains, hemangiomas, age spots, and melasma. Educators can gain valuable insights to teach students about the applications, benefits, and limitations of laser treatments for these conditions.
+This session covers the treatment of vascular and pigmented lesions, and skin rejuvenation using laser technology. Participants learn about selective photothermolysis and the specific lasers used for these treatments. They look at various types of lesion, such as port-wine stains, haemangiomas, age spots and melasma, and at the benefits and limitations of treating them with lasers.
 
-## Energy-Based Devices
+## Energy-based devices
 
-In addition to lasers, energy-based devices (EBDs) play a significant role in medical and cosmetic treatments. This session introduces participants to different types of EBDs, such as radio frequency, intense pulsed light (IPL), and ultrasound devices. They explore the principles of energy-based treatments, including skin tightening, body contouring, and non-invasive rejuvenation. Educators can incorporate this knowledge to broaden students' understanding of alternative energy-based modalities in the field of aesthetics and dermatology.
+Alongside lasers, energy-based devices (EBDs) play a significant role in medical and cosmetic treatment. This session introduces different types of EBD, such as radiofrequency, intense pulsed light (IPL) and ultrasound devices. Participants explore the principles of energy-based treatment, including skin tightening, body contouring and non-invasive rejuvenation.
 
 ## Conclusion
 
-Hands-on laser and EBD teaching courses offer a wide range of sessions that equip educators with valuable knowledge and practical skills. From understanding laser tissue interaction to exploring various applications such as laser hair removal, vascular lesions, pigmented lesions, and rejuvenation, these courses empower educators to incorporate laser technology and evidence-based design principles into their teaching methodologies. By embracing these innovative approaches, educators can create engaging learning experiences and inspire students to explore the fascinating world of laser technology and energy-based devices.`,
+Hands-on laser and EBD teaching courses give educators knowledge and practical skills, from laser tissue interaction to applications such as hair removal, vascular and pigmented lesions, and rejuvenation. They can use both to bring laser technology and energy-based devices into their own teaching.`,
   },
 ];
+
+/**
+ * The paper behind the figures in a post's `stats`. Figures from a study go up
+ * at that size only with a link that lets a reader check them.
+ */
+export const studies: Record<string, { name: string; href: string }> = {
+  "svf-diabetic-foot-treatment": {
+    name: "Carstens and colleagues, Stem Cells Translational Medicine, 2021",
+    href: "https://doi.org/10.1002/sctm.20-0497",
+  },
+};
+
+/**
+ * Pages that work but that nothing leads to. Two carry the same short biography
+ * under titles that promise an article, and the third is a testimonial, which
+ * DESIGN.md says not to feature. Take a slug out of here once the clinic has
+ * supplied a text for it.
+ */
+const UNLISTED = [
+  "international-conference-journals",
+  "advance-thread-lifting-techniques",
+  "success-story-client-everlast",
+];
+
+/** What the Journal lists, searches and recommends. */
+export const journalPosts = blogPosts.filter(
+  ({ slug }) => !UNLISTED.includes(slug),
+);

@@ -353,7 +353,7 @@ export function AboutSection() {
               className="pointer-events-none absolute -top-40 left-1/3 size-[42rem] -translate-x-1/2 rounded-full opacity-50 blur-3xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(232,200,106,0.14), transparent 70%)',
+                  'radial-gradient(circle, rgba(244,155,177,0.14), transparent 70%)',
               }}
             />
 
@@ -362,7 +362,7 @@ export function AboutSection() {
               <div className="mx-auto w-full max-w-xl">
                 <h2
                   data-item
-                  className="font-display text-display-md text-cream"
+                  className="font-display text-display-md text-mount"
                 >
                   {/* The reveal rides this span, not the [data-item] h2 above
                       it — see the tween for why. `block` is load-bearing:
@@ -374,7 +374,7 @@ export function AboutSection() {
 
                 <p
                   data-item
-                  className="mt-5 font-body text-[0.72rem] tracking-[0.24em] text-gold uppercase sm:text-[0.8rem]"
+                  className="mt-5 font-body text-[0.72rem] tracking-[0.24em] text-eosin uppercase sm:text-[0.8rem]"
                 >
                   <span data-reveal className="block origin-bottom">
                     Aesthetic Dermatologist &amp; Medical Consultant
@@ -384,7 +384,7 @@ export function AboutSection() {
                 <div data-item className="mt-8">
                   <div
                     data-reveal
-                    className="h-px w-24 origin-bottom bg-gradient-gold opacity-70"
+                    className="h-px w-24 origin-bottom bg-eosin opacity-70"
                   />
                 </div>
 
@@ -392,7 +392,7 @@ export function AboutSection() {
                   <p
                     key={text.slice(0, 32)}
                     data-item
-                    className="mt-6 font-body text-[0.95rem]/relaxed text-cream/70 lg:text-base/relaxed"
+                    className="mt-6 font-body text-[0.95rem]/relaxed text-mount/70 lg:text-base/relaxed"
                   >
                     <span data-reveal className="block origin-bottom">
                       {text}
@@ -407,14 +407,14 @@ export function AboutSection() {
               <div className="mx-auto w-full max-w-xl">
                 <h3
                   data-item
-                  className="font-display text-display-sm text-cream"
+                  className="font-display text-display-sm text-mount"
                 >
                   Areas of Expertise
                 </h3>
 
                 <div
                   data-item
-                  className="mt-8 h-px w-24 bg-gradient-gold opacity-70"
+                  className="mt-8 h-px w-24 bg-eosin opacity-70"
                 />
 
                 <ul className="mt-10 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
@@ -422,12 +422,12 @@ export function AboutSection() {
                     <li
                       key={item}
                       data-item
-                      className="flex items-baseline gap-4 border-t border-cream/12 py-4"
+                      className="flex items-baseline gap-4 border-t border-mount/12 py-4"
                     >
-                      <span className="font-body text-[0.7rem] tabular-nums text-gold">
+                      <span className="font-body text-[0.7rem] tabular-nums text-eosin">
                         {String(i + 1).padStart(2, '0')}
                       </span>
-                      <span className="font-body text-[0.95rem] text-cream/85">
+                      <span className="font-body text-[0.95rem] text-mount/85">
                         {item}
                       </span>
                     </li>
@@ -441,12 +441,12 @@ export function AboutSection() {
               <div className="mx-auto w-full max-w-xl">
                 <div
                   data-item
-                  className="h-px w-24 bg-gradient-gold opacity-70"
+                  className="h-px w-24 bg-eosin opacity-70"
                 />
 
                 <p
                   data-item
-                  className="mt-8 font-display text-xl/relaxed text-cream/90 lg:text-2xl/relaxed"
+                  className="mt-8 font-display text-xl/relaxed text-mount/90 lg:text-2xl/relaxed"
                 >
                   At Everlast Wellness Medical Center in Abu Dhabi, Dr. Youssef
                   leads a patient-centered practice built on trust, education,
@@ -455,7 +455,7 @@ export function AboutSection() {
 
                 <p
                   data-item
-                  className="mt-6 font-body text-[0.95rem]/relaxed text-cream/65 lg:text-base/relaxed"
+                  className="mt-6 font-body text-[0.95rem]/relaxed text-mount/65 lg:text-base/relaxed"
                 >
                   Every treatment plan is uniquely crafted to honor individual
                   facial anatomy and aesthetic goals.
@@ -472,16 +472,16 @@ export function AboutSection() {
                       // column it is in.
                       className={
                         i > 0
-                          ? 'border-l border-cream/12 pl-3 sm:pl-5'
+                          ? 'border-l border-mount/12 pl-3 sm:pl-5'
                           : 'pr-3 sm:pr-5'
                       }
                     >
                       <dt className="sr-only">{metric.label}</dt>
                       <dd>
-                        <span className="block font-display text-2xl leading-none text-gold sm:text-3xl lg:text-4xl">
+                        <span className="block font-display text-2xl leading-none text-eosin sm:text-3xl lg:text-4xl">
                           {metric.value}
                         </span>
-                        <span className="mt-2 block font-body text-[0.62rem] tracking-[0.08em] text-cream/55 uppercase sm:text-[0.7rem] sm:tracking-[0.14em]">
+                        <span className="mt-2 block font-body text-[0.62rem] tracking-[0.08em] text-mount/55 uppercase sm:text-[0.7rem] sm:tracking-[0.14em]">
                           {metric.label}
                         </span>
                       </dd>
@@ -500,7 +500,7 @@ export function AboutSection() {
                 <span
                   key={i}
                   data-dot
-                  className="h-px w-10 origin-left bg-gradient-gold opacity-30"
+                  className="h-px w-10 origin-left bg-eosin opacity-30"
                 />
               ))}
             </div>

@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
+import { CLEAR_OF_HEADER } from '@/components/layout/clear-of-header';
 import { usePageTransition } from '@/components/providers/page-transition';
+import { cn } from '@/lib/utils';
 
 type TransitionLinkProps = ComponentProps<typeof Link> & {
   /** Runs before the transition starts — e.g. closing the menu. */
@@ -20,6 +22,7 @@ export function TransitionLink({
   href,
   onBeforeNavigate,
   onClick,
+  className,
   ...props
 }: TransitionLinkProps) {
   const { navigate } = usePageTransition();
@@ -27,6 +30,7 @@ export function TransitionLink({
   return (
     <Link
       href={href}
+      className={cn(CLEAR_OF_HEADER, className)}
       onClick={(event) => {
         onClick?.(event);
 

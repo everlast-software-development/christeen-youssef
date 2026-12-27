@@ -20,7 +20,7 @@ const LIBRARIES = [
     icon: Palette,
     name: 'Tailwind CSS v4',
     detail:
-      'CSS-first config. Brand tokens live in globals.css, so text-gold and bg-cream are real utilities.',
+      'CSS-first config. Brand tokens live in globals.css, so text-eosin and bg-mount are real utilities.',
   },
   {
     icon: Component,
@@ -76,9 +76,9 @@ function LibraryCard({
     >
       <Card className="h-full">
         <CardContent className="p-7">
-          <Icon className="size-6 text-gold" strokeWidth={1.5} />
+          <Icon className="size-6 text-eosin" strokeWidth={1.5} />
           <h3 className="mt-5 font-display text-xl text-ink">{library.name}</h3>
-          <p className="mt-2 font-body text-sm/7 text-slate">{library.detail}</p>
+          <p className="mt-2 font-body text-sm/7 text-dusk">{library.detail}</p>
         </CardContent>
       </Card>
     </motion.div>
@@ -135,7 +135,7 @@ export function StackCheck() {
     <>
       <motion.div
         style={{ scaleX: progress }}
-        className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-gradient-gold"
+        className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-eosin"
       />
 
       {/* ---------------- Hero: Motion staggered entrance ---------------- */}
@@ -145,7 +145,7 @@ export function StackCheck() {
           className="pointer-events-none absolute -top-40 left-1/2 size-[42rem] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(232,200,106,0.55), transparent 65%)',
+              'radial-gradient(circle, rgba(244,155,177,0.55), transparent 65%)',
           }}
         />
 
@@ -170,7 +170,7 @@ export function StackCheck() {
           >
             <Badge
               variant="outline"
-              className="border-gold/40 font-body text-[0.7rem] tracking-[0.22em] text-gold uppercase"
+              className="border-eosin/40 font-body text-[0.7rem] tracking-[0.22em] text-eosin uppercase"
             >
               Premium stack installed
             </Badge>
@@ -185,10 +185,10 @@ export function StackCheck() {
                 transition: { duration: 0.8, ease: EASE_BRAND },
               },
             }}
-            className="mt-8 max-w-3xl font-display text-display-lg text-cream"
+            className="mt-8 max-w-3xl font-display text-display-lg text-mount"
           >
             Every library is{' '}
-            <span className="text-gradient-gold">wired and verified</span>.
+            <span className="text-eosin">wired and verified</span>.
           </motion.h1>
 
           <motion.p
@@ -200,7 +200,7 @@ export function StackCheck() {
                 transition: { duration: 0.8, ease: EASE_BRAND },
               },
             }}
-            className="mt-6 max-w-xl font-body text-lg/8 text-cream/70"
+            className="mt-6 max-w-xl font-body text-lg/8 text-mount/70"
           >
             Next.js, Tailwind v4, shadcn/ui, Motion, GSAP with ScrollTrigger,
             Lenis and Lucide are all running together. Scroll to see each one
@@ -224,7 +224,7 @@ export function StackCheck() {
             <Button
               size="lg"
               variant="outline"
-              className="border-cream/25 bg-transparent font-body text-cream hover:bg-cream/10 hover:text-cream"
+              className="border-mount/25 bg-transparent font-body text-mount hover:bg-mount/10 hover:text-mount"
             >
               Secondary
             </Button>
@@ -235,14 +235,14 @@ export function StackCheck() {
       {/* ------------- GSAP ScrollTrigger: pinned and scrubbed ------------- */}
       <section
         ref={pinRef}
-        className="flex min-h-svh items-center overflow-hidden bg-cream"
+        className="flex min-h-svh items-center overflow-hidden bg-mount"
       >
         <div className="container-brand">
-          <p className="font-body text-xs tracking-[0.25em] text-gold uppercase">
+          <p className="font-body text-xs tracking-[0.25em] text-eosin uppercase">
             GSAP ScrollTrigger &mdash; pinned and scrubbed
           </p>
 
-          <div data-gsap="rule" className="mt-8 h-px w-full bg-gradient-gold" />
+          <div data-gsap="rule" className="mt-8 h-px w-full bg-eosin" />
 
           <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 overflow-hidden">
             {['Cinematic', 'Scroll', 'Choreography'].map((word) => (
@@ -256,7 +256,7 @@ export function StackCheck() {
             ))}
           </div>
 
-          <p className="mt-10 max-w-md font-body text-sm/7 text-slate">
+          <p className="mt-10 max-w-md font-body text-sm/7 text-dusk">
             This panel is pinned while a GSAP timeline scrubs against scroll
             progress. Lenis drives the scroll and both share GSAP&apos;s ticker,
             which is why it stays locked to the frame.
@@ -267,7 +267,7 @@ export function StackCheck() {
       {/* ---------------- Motion: viewport reveals ---------------- */}
       <section className="bg-background py-32">
         <div className="container-brand">
-          <p className="font-body text-xs tracking-[0.25em] text-gold uppercase">
+          <p className="font-body text-xs tracking-[0.25em] text-eosin uppercase">
             Motion &mdash; viewport reveals
           </p>
           <h2 className="mt-5 max-w-2xl font-display text-display-sm text-ink">
@@ -284,10 +284,10 @@ export function StackCheck() {
 
       <section className="bg-ink py-28">
         <div className="container-brand text-center">
-          <h2 className="font-display text-display-sm text-cream">
+          <h2 className="font-display text-display-sm text-mount">
             Setup complete
           </h2>
-          <p className="mx-auto mt-4 max-w-lg font-body text-cream/60">
+          <p className="mx-auto mt-4 max-w-lg font-body text-mount/60">
             This page is scaffolding that exists to prove the stack. The real
             rebuild replaces it one section at a time.
           </p>

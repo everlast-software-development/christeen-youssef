@@ -1,28 +1,19 @@
 import type { NavItem } from '../types';
 
+/**
+ * The site's five destinations. Paths predate the rebrand and are kept, because
+ * they are what search engines and printed material already point at; only the
+ * labels changed.
+ */
 export const navigationItems: NavItem[] = [
-  {
-    label: 'Home',
-    href: '/'
-  },
-  {
-    label: 'About Me',
-    href: '/about-me'
-  },
-  /* Was a "My Gallery" dropdown over Before & After and Publications. With
-     Publications gone it is a flat link: a menu that opens to reveal one item
-     is a worse version of the item. */
-  {
-    label: 'Before & After',
-    href: '/before-and-after'
-  },
-  /* Case Study and Testimonials removed from primary navigation at user's request */
-  {
-    label: 'Blog',
-    href: '/blog'
-  },
-  {
-    label: 'Reach Me',
-    href: '/reach-me'
-  }
+  { label: 'About', href: '/about-me' },
+  { label: 'Treatments', href: '/treatments' },
+  { label: 'Results', href: '/before-and-after' },
+  { label: 'Journal', href: '/blog' },
 ];
+
+/** Named once so the action reads the same everywhere it appears. */
+export const bookingLink: NavItem = {
+  label: 'Book a consultation',
+  href: '/reach-me',
+};

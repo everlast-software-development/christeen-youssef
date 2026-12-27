@@ -5,9 +5,10 @@ import type { NextRequest } from 'next/server';
  * Paths that only a vulnerability scanner ever asks for.
  *
  * None of these can collide with a real route. The site is `/`, `/about-me`,
- * `/before-and-after`, `/blog`, `/blog/<slug>`, `/reach-me`, two API routes and
- * four legacy redirects — no PHP, no admin panel, no CMS. Anything matching
- * below is a probe, and the only correct answer is a short one.
+ * `/treatments`, `/before-and-after`, `/blog`, `/blog/<slug>`, `/reach-me`, two
+ * API routes and the legacy redirects in next.config — no PHP, no admin panel, no
+ * CMS. Anything matching below is a probe, and the only correct answer is a short
+ * one.
  *
  * `.well-known` is deliberately absent: it looks like a dotfile and is not —
  * certificate renewal and Apple's app-site association live there, and blocking

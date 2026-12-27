@@ -151,7 +151,7 @@ export function PrinciplesSection() {
       // section one screen before About's box ends, so the two share that much
       // scroll. The sticky title below pins inside the overlap, holding still
       // while the ink panel slides away over it.
-      className="relative z-10 overflow-x-clip bg-cream text-ink lg:-mt-[100svh]"
+      className="relative z-10 overflow-x-clip bg-mount text-ink lg:-mt-[100svh]"
     >
       {/* Spans exactly the overlap, so its bottom edge tracks About's bottom
           edge — the ink line sweeping up the screen. Collapsed to nothing below
@@ -169,7 +169,7 @@ export function PrinciplesSection() {
         className="pointer-events-none absolute top-0 right-0 size-[38rem] translate-x-1/3 -translate-y-1/3 rounded-full opacity-60 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(201,153,40,0.10), transparent 70%)',
+            'radial-gradient(circle, rgba(224,80,122,0.10), transparent 70%)',
         }}
       />
 
@@ -198,7 +198,7 @@ export function PrinciplesSection() {
             >
               <motion.div
                 style={{ scaleY: rail }}
-                className="h-full w-full origin-top bg-gradient-gold"
+                className="h-full w-full origin-top bg-eosin"
               />
             </div>
           </div>
@@ -223,7 +223,7 @@ export function PrinciplesSection() {
 
                   <p
                     data-item
-                    className="mt-8 font-body text-[0.8rem] tabular-nums tracking-[0.2em] text-gold-dark"
+                    className="mt-8 font-body text-[0.8rem] tabular-nums tracking-[0.2em] text-eosin-deep"
                     aria-hidden
                   >
                     {principle.index}
@@ -231,7 +231,7 @@ export function PrinciplesSection() {
 
                   <h3
                     data-item
-                    className="mt-4 font-body text-[0.72rem] tracking-[0.24em] text-slate uppercase sm:text-[0.78rem]"
+                    className="mt-4 font-body text-[0.72rem] tracking-[0.24em] text-dusk uppercase sm:text-[0.78rem]"
                   >
                     {principle.name}
                   </h3>
@@ -248,7 +248,7 @@ export function PrinciplesSection() {
 
                   <p
                     data-item
-                    className="mt-6 max-w-md font-body text-[0.95rem]/relaxed text-slate lg:text-base/relaxed"
+                    className="mt-6 max-w-md font-body text-[0.95rem]/relaxed text-dusk lg:text-base/relaxed"
                   >
                     {principle.body}
                   </p>

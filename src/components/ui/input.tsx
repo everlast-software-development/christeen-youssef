@@ -1,20 +1,29 @@
-import * as React from "react"
-import { Input as InputPrimitive } from "@base-ui/react/input"
+import type { ComponentProps } from 'react';
+import { Input as InputPrimitive } from '@base-ui/react/input';
+import { CLEAR_OF_HEADER } from '@/components/layout/clear-of-header';
+import { cn } from '@/lib/utils';
 
-import { cn } from "@/lib/utils"
+/**
+ * The surface every text control shares. The outline is ink at half strength
+ * rather than a hairline: it is what says "type here", so it has to be seen.
+ * 16px at least, or iOS zooms the page when the field takes focus.
+ */
+export const CONTROL =
+  'border border-ink/50 bg-white text-[1.0625rem] text-ink transition-colors duration-300 outline-none placeholder:text-dusk/80 hover:border-ink disabled:cursor-not-allowed disabled:opacity-50';
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, ...props }: ComponentProps<'input'>) {
   return (
     <InputPrimitive
-      type={type}
       data-slot="input"
       className={cn(
-        "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        className
+        CONTROL,
+        CLEAR_OF_HEADER,
+        'h-13 w-full min-w-0 rounded-full px-6 focus-visible:border-eosin-deep focus-visible:ring-1 focus-visible:ring-eosin-deep aria-invalid:border-destructive aria-invalid:ring-destructive',
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
-export { Input }
+export { Input };

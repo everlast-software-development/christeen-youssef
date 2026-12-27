@@ -3,109 +3,174 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Two separate things that used to be one string.
+ * What the Journal is being filtered by. The address is the record of it, so a
+ * filtered list can be sent to someone: `/blog?q=scar#conference`.
  *
- * **The typed term** belongs to the header field, which now opens a menu of
- * matching articles rather than filtering the page underneath it. It is held
- * outside React because the field is rendered twice — once inline in the header
- * row at lg, once in its own row below that — and the two copies have to agree.
- * A context provider would mean wrapping the layout in a client component just
- * to carry one string; lifting it into the layout would re-render the whole app
- * on every keystroke. A module-level store with useSyncExternalStore re-renders
- * exactly the components that read it.
+ * The category stays in the hash because that is how other pages already link
+ * here. The search goes in the query string, and lags the field by a moment:
+ * browsers limit how often an address may be rewritten, and typing would hit
+ * that.
  *
- * **The hash** belongs to the listing. A `/blog#conference` link — which is how
- * the About page's three Explore buttons arrive — filters the grid by category.
- * That is a deep link into the page, and it survived the header field becoming a
- * menu: the two were only ever folded into one snapshot because the field used
- * to filter the same grid the hash does. Now that it does not, a term typed in
- * the header no longer silently outranks the URL the reader arrived on.
- *
- * No effects anywhere in this file, deliberately. Reading the hash with an
- * effect means calling setState inside an effect, which the react-hooks rules
- * forbid; reading it in a lazy useState initialiser returns '' on the server and
- * the real hash on the client, which is a hydration mismatch. A server snapshot
- * of '' avoids both, and hashchange subscription comes free.
- *
- * Not useSearchParams: a client hook reading search params forces this
- * statically prerendered listing behind a Suspense boundary, and the page would
- * ship its fallback as HTML instead of the articles.
+ * A module-level store because the search field is in the header and the list is
+ * in the page. Not useSearchParams for the list itself: that would push the
+ * whole prerendered page behind a Suspense boundary, and the HTML would ship
+ * without the articles in it.
  */
+const PATH = '/blog';
+const WRITE_DELAY_MS = 300;
 
-let typed = '';
+/** What is in the field. Null means nobody has typed, so the address decides. */
+let typed: string | null = null;
+let category = '';
+let pending = 0;
+
+/** The words of the articles, by slug. Null until someone goes to search them. */
+let texts: Record<string, string> | null = null;
+let fetching = false;
+
+/** Whether the reader has gone past the end of the list, to what closes the page. */
+let listPassed = false;
 
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((listener) => listener());
 
-function emit() {
-  for (const listener of listeners) listener();
+const addressQuery = () =>
+  new URLSearchParams(window.location.search).get('q') ?? '';
+
+function readQuery() {
+  return typed ?? addressQuery();
+}
+
+function readCategory() {
+  let hash = '';
+  try {
+    hash = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
+  } catch {
+    // A hand-edited hash can be a malformed escape.
+  }
+
+  // A hash that names an element is somewhere to jump to ("Skip to content" is
+  // `#main`), so it leaves the filter as it was.
+  if (!hash || !document.getElementById(hash)) category = hash;
+  return category;
+}
+
+function writeAddress() {
+  window.clearTimeout(pending);
+  pending = 0;
+  if (window.location.pathname !== PATH) return;
+
+  const url = new URL(window.location.href);
+  const query = readQuery().trim();
+  if (query) url.searchParams.set('q', query);
+  else url.searchParams.delete('q');
+  url.hash = category;
+
+  if (url.href !== window.location.href) {
+    window.history.replaceState(null, '', url);
+  }
+}
+
+/** The address changed underneath the field: a link, or the back button. */
+export function followAddress() {
+  // Mid-word: the address is about to be written from the field, not read.
+  if (pending) return;
+  if (typed !== null && typed.trim() !== addressQuery()) typed = null;
+  // Always, because whoever arrived on a filtered link has typed nothing and
+  // still needs to be told that the filter is gone.
+  emit();
 }
 
 function subscribe(onChange: () => void) {
+  const onPop = () => {
+    followAddress();
+    onChange();
+  };
+
   listeners.add(onChange);
-  // Covers back/forward between two hashes, which changes the filter without
-  // any component doing anything.
   window.addEventListener('hashchange', onChange);
+  window.addEventListener('popstate', onPop);
 
   return () => {
     listeners.delete(onChange);
     window.removeEventListener('hashchange', onChange);
+    window.removeEventListener('popstate', onPop);
   };
 }
 
-function hashQuery() {
-  try {
-    return decodeURIComponent(window.location.hash.slice(1)).trim();
-  } catch {
-    // A hand-edited hash can be a malformed escape sequence, which throws.
-    return '';
-  }
+const none = () => '';
+
+export function useJournalQuery() {
+  return useSyncExternalStore(subscribe, readQuery, none);
 }
 
-/**
- * Strings compare by value, so returning a fresh one each call is safe here —
- * useSyncExternalStore's Object.is check only loops if the snapshot is a new
- * object every time.
- */
-const getTyped = () => typed;
-const getHash = () => hashQuery();
-const getEmpty = () => '';
-
-/** What is in the header field. Drives its menu, and nothing else. */
-export function useBlogSearchQuery() {
-  return useSyncExternalStore(subscribe, getTyped, getEmpty);
+export function useJournalCategory() {
+  return useSyncExternalStore(subscribe, readCategory, none);
 }
 
-/** The category deep-link in the URL. Drives the listing grid, and nothing else. */
-export function useBlogHashFilter() {
-  return useSyncExternalStore(subscribe, getHash, getEmpty);
+export function useListPassed() {
+  return useSyncExternalStore(
+    subscribe,
+    () => listPassed,
+    () => false,
+  );
 }
 
-/**
- * Drops the category deep-link and shows the whole listing again.
- *
- * Not a `<Link href="/blog">`: Next routes with `history.pushState`, which does
- * not fire `hashchange`, so the store would never hear that the filter had gone
- * and the grid would stay filtered under a clean URL. Rewriting the URL here and
- * emitting by hand keeps the two in step — which is also why this lives in the
- * store rather than at the call site.
- */
-export function clearBlogHashFilter() {
-  window.history.replaceState(null, '', window.location.pathname);
+export function setListPassed(value: boolean) {
+  if (listPassed === value) return;
+  listPassed = value;
   emit();
 }
 
-export function setBlogSearchQuery(value: string) {
+/**
+ * Null until the articles have arrived, which is the moment to start searching:
+ * before that, a word that is only in the text would find nothing.
+ */
+export function useArticleTexts() {
+  return useSyncExternalStore(
+    subscribe,
+    () => texts,
+    () => null,
+  );
+}
+
+/** Called as the field takes focus, so they are usually here before the first word is. */
+export async function fetchArticleTexts() {
+  if (texts || fetching) return;
+  fetching = true;
+  try {
+    texts = (await import('@/lib/blog-texts')).articleTexts;
+  } catch {
+    // Offline, or the site was updated since this page was opened. Titles and
+    // excerpts can still be searched.
+    texts = {};
+  }
+  emit();
+}
+
+export function setJournalQuery(value: string) {
   typed = value;
   emit();
+  window.clearTimeout(pending);
+  pending = window.setTimeout(writeAddress, WRITE_DELAY_MS);
 }
 
-/**
- * Called when the field unmounts. A term left behind would still be in the box
- * on the way back, with its menu ready to open over a page the reader has just
- * arrived at.
- */
-export function resetBlogSearch() {
-  if (!typed) return;
-  typed = '';
+export function setJournalCategory(value: string) {
+  category = value;
+  writeAddress();
   emit();
+}
+
+export function clearJournalFilters() {
+  typed = '';
+  setJournalCategory('');
+}
+
+/** Called as the list unmounts, so the next visit starts from its own address. */
+export function forgetJournalFilters() {
+  window.clearTimeout(pending);
+  pending = 0;
+  typed = null;
+  category = '';
+  listPassed = false;
 }

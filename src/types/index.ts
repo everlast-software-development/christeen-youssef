@@ -33,9 +33,14 @@ export interface Stat {
 
 export interface CareerEntry {
   id: string;
-  title: string;
-  organisation: string;
+  /** First year of the chapter. */
+  from: number;
+  /** The year the next chapter opens. Not when the post ended. */
+  until: number;
+  /** The post's real dates, as shown. */
   period: string;
+  title: string;
+  place: string;
   description: string;
 }
 
@@ -96,6 +101,8 @@ export interface BlogPost {
   id: string;
   slug: string;
   title: string;
+  /** For the browser tab and search results, where a long headline is cut off. */
+  searchTitle?: string;
   excerpt: string;
   date: string;
   category: string;
@@ -151,6 +158,10 @@ export interface ScheduleInfo {
   address: string;
   workingDays: string[];
   hours: string;
+  /** Opening and closing hour, 24h, in `timeZone`. */
+  opensAt: number;
+  closesAt: number;
+  timeZone: string;
   phone: string;
 }
 

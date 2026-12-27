@@ -1,225 +1,229 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { TransitionLink } from '@/components/ui/transition-link';
-import { BlogCard } from '@/components/ui/blog-card';
-import { ClosingCta } from '@/components/sections/closing-cta';
+import { ArticleBody, Inline } from '@/components/blog/article-body';
 import { ArticleHero } from '@/components/blog/article-hero';
-import { ArticleBody } from '@/components/blog/article-body';
-import { ArticleToc } from '@/components/blog/article-toc';
 import { ArticleStats } from '@/components/blog/article-stats';
-import { ArticleMotion } from '@/components/blog/article-motion';
-import { blogPosts } from '@/data/blog';
-import { byNewest } from '@/lib/blog-date';
-import { parseArticle, tableOfContents } from '@/lib/blog-content';
+import { ArticleToc } from '@/components/blog/article-toc';
+import { PostRow } from '@/components/blog/post-row';
+import { Reveals } from '@/components/motion/reveals';
+import { JsonLd } from '@/components/seo/json-ld';
+import { BookingBand } from '@/components/sections/booking-band';
+import { CtaPill } from '@/components/ui/cta-pill';
+import { TransitionLink } from '@/components/ui/transition-link';
+import { blogPosts, journalPosts, studies } from '@/data/blog';
+import { profile } from '@/data/profile';
+import { findTreatment, treatments, type Treatment } from '@/data/treatments';
+import { categoryLabel, parseArticle, tableOfContents } from '@/lib/blog-content';
+import { byNewest, isoBlogDate } from '@/lib/blog-date';
+import { heroAlt } from '@/lib/blog-image';
+import { DOCTOR_ID } from '@/lib/structured-data';
+import { SITE_URL } from '@/lib/site';
+import type { BlogPost } from '@/types';
 
 type Params = { params: Promise<{ slug: string }> };
 
-/**
- * Below this a contents sidebar is furniture rather than navigation.
- *
- * Two, not four. The threshold used to be set by what a rail needs to earn its
- * place on its own page; it is now set by the fact that every article is the
- * same page. A reader who has learned that the contents live in the left rail
- * should find them there on the next piece too, and only the two single-
- * paragraph posts have nothing to put in one.
- */
-const TOC_MIN_ITEMS = 2;
-
-/** Cards at the foot of the article. */
+/** Shorter than this and a list of contents is longer than the reading. */
+const CONTENTS_FROM = 3;
 const RELATED_COUNT = 3;
 
-// Every post is known at build time, so all of them prerender as static HTML.
+/** About as much as a search result shows, ending on a whole word. */
+function forSearch(text: string, limit = 158) {
+  if (text.length <= limit) return text;
+  return `${text.slice(0, text.lastIndexOf(' ', limit - 1)).replace(/[\s,;:.]+$/, '')}…`;
+}
+
+const findPost = (slug: string) => blogPosts.find((post) => post.slug === slug);
+
+// Every post is known at build time, so all of them prerender.
 export function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const post = blogPosts.find((p) => p.slug === slug);
-
+  const post = findPost(slug);
   if (!post) return {};
 
+  const { title } = post;
+  const description = forSearch(post.excerpt);
+  const images = [
+    {
+      url: post.image.src,
+      width: post.image.width,
+      height: post.image.height,
+      alt: heroAlt(post),
+    },
+  ];
+
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.searchTitle ?? title,
+    description,
+    alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       type: 'article',
-      title: post.title,
-      description: post.excerpt,
-      images: [
-        {
-          url: post.image.src,
-          width: post.image.width,
-          height: post.image.height,
-        },
-      ],
+      siteName: profile.name,
+      locale: 'en_AE',
+      url: `/blog/${slug}`,
+      publishedTime: isoBlogDate(post.date),
+      section: categoryLabel(post.category),
+      title,
+      description,
+      images,
     },
+    twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
-/**
- * One frame for every article.
- *
- * There used to be three. A post with a gallery was laid out in two columns with
- * the photographs in a rail on the right; a post under 350 words was narrowed
- * and centred as a "note"; and only the posts that had neither got the contents
- * rail, the numbered sections and the single measure — the shape of the SVF
- * piece. Which meant ten posts read as three different publications, and the one
- * a reader saw first was whichever they happened to click.
- *
- * The SVF shape is now the shape. Hero, figures band, contents rail on the left,
- * one measure of copy — and the photographs set into that copy rather than
- * shown alongside it. What varies between posts is what each has to put in the
- * frame, not the frame.
- */
-export default async function BlogPostPage({ params }: Params) {
-  const { slug } = await params;
-  const post = blogPosts.find((p) => p.slug === slug);
+function articleJsonLd(post: BlogPost) {
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  // Described in full by the graph in the root layout. The name is repeated for
+  // readers of this block that do not follow the reference.
+  const person = {
+    '@type': 'Person',
+    '@id': DOCTOR_ID,
+    name: profile.name,
+    url: `${SITE_URL}/about-me`,
+  };
 
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    url,
+    headline: post.title,
+    description: post.excerpt,
+    image: [new URL(post.image.src, SITE_URL).href],
+    datePublished: isoBlogDate(post.date),
+    articleSection: categoryLabel(post.category),
+    inLanguage: 'en',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    author: person,
+    publisher: person,
+  };
+}
+
+/** Which treatment an article is about. `reading` in treatments.ts says most of it. */
+const ALSO_ABOUT: Record<string, string> = {
+  'sabah-al-emarat-revolutionary-scarfree': 'regenerative',
+};
+
+const treatmentFor = (slug: string) =>
+  treatments.find((treatment) => treatment.reading?.includes(slug)) ??
+  findTreatment(ALSO_ABOUT[slug]);
+
+/** The same kind of article first, then the newest. */
+function relatedTo(post: BlogPost) {
+  const others = [...journalPosts]
+    .sort(byNewest)
+    .filter(({ slug }) => slug !== post.slug);
+
+  return [
+    ...others.filter(({ category }) => category === post.category),
+    ...others.filter(({ category }) => category !== post.category),
+  ].slice(0, RELATED_COUNT);
+}
+
+/** From what she wrote about a subject to what the clinic does about it. */
+function TreatmentLink({ treatment }: { treatment: Treatment }) {
+  return (
+    <>
+      What Dr. Christeen offers for this:{' '}
+      <TransitionLink
+        href={`/treatments#${treatment.slug}`}
+        className="font-medium text-eosin-deep underline decoration-eosin/40 underline-offset-[0.3em] transition-colors duration-300 hover:decoration-eosin"
+      >
+        {treatment.name}
+      </TransitionLink>
+    </>
+  );
+}
+
+export default async function ArticlePage({ params }: Params) {
+  const { slug } = await params;
+  const post = findPost(slug);
   if (!post) notFound();
 
   const sections = parseArticle(post.content ?? post.excerpt);
-  const toc = tableOfContents(sections);
+  const contents = tableOfContents(sections);
+  const treatment = treatmentFor(slug);
+  const study = studies[slug];
 
-  // Previous and next in reading order, which is chronological — not the file
-  // order the index leads with.
-  const ordered = [...blogPosts].sort(byNewest);
-  const position = ordered.findIndex((entry) => entry.slug === post.slug);
-  const newer = position > 0 ? ordered[position - 1] : null;
-  const older =
-    position < ordered.length - 1 ? ordered[position + 1] : null;
-
-  // Same category first, because the categories here are genuinely different
-  // kinds of writing — a reader who came for a conference talk wants another
-  // talk, not a patient story. Topped up with whatever is newest.
-  const related = [
-    ...ordered.filter(
-      (entry) => entry.slug !== post.slug && entry.category === post.category,
-    ),
-    ...ordered.filter(
-      (entry) => entry.slug !== post.slug && entry.category !== post.category,
-    ),
-  ].slice(0, RELATED_COUNT);
-
-  const showToc = toc.length >= TOC_MIN_ITEMS;
+  // A single paragraph is not a page of reading. It sits with the title.
+  const [only] = sections.length === 1 && !contents.length ? sections[0].blocks : [];
+  const note = only?.kind === 'paragraph' ? only.text : null;
 
   return (
-    <main className="bg-cream text-ink">
-      <ArticleHero post={post} />
+    <main id="main" className="bg-mount text-ink">
+      <JsonLd data={articleJsonLd(post)} />
 
-      {post.stats && post.stats.length > 0 && (
-        <ArticleMotion>
-          <ArticleStats stats={post.stats} />
-        </ArticleMotion>
-      )}
-
-      {/* One GSAP context over the whole article, so the headings, the lists
-          and the photographs inside them reveal as a single sequence. */}
-      <ArticleMotion>
-        <div className="mx-auto max-w-[88rem] px-5 pt-16 pb-24 md:px-8 lg:px-12 lg:pt-24 lg:pb-32 xl:px-20">
-          {/* The rail column is reserved on every post, whether or not that post
-              has contents to put in it. It is what lands the copy in the same
-              place on every article — a page that dropped the empty column
-              would start its first line 20rem left of the one before it. */}
-          <div className="grid gap-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-20">
-            {showToc ? (
-              <ArticleToc items={toc} />
-            ) : (
-              <div aria-hidden className="hidden xl:block" />
+      <Reveals>
+        <article>
+          <ArticleHero post={post}>
+            {note && (
+              <>
+                <p className="mt-8 max-w-[36rem] text-[1.25rem]/[1.55] text-ink">
+                  <Inline text={note} />
+                </p>
+                {treatment && (
+                  <p className="mt-6 text-[1.0625rem]/[1.6]">
+                    <TreatmentLink treatment={treatment} />
+                  </p>
+                )}
+              </>
             )}
+          </ArticleHero>
 
-            {/* A measure, not the column width: body copy stops being readable
-                somewhere around 75 characters however much room is going, so the
-                wider container above buys the copy a few characters and spends
-                the rest on the margins.
+          {post.stats && study && <ArticleStats stats={post.stats} study={study} />}
 
-                The photographs are inside this, not beside it. There is no
-                picture column and no gallery band any more — a post's images go
-                into the sections they belong to and the copy runs past them, so
-                the article is one thing rather than a piece of writing with a
-                strip of photographs alongside. */}
-            <article className="min-w-0 max-w-[72ch]">
-              <ArticleBody
-                sections={sections}
-                figures={post.figures}
-                gallery={post.gallery}
-              />
-            </article>
-          </div>
-        </div>
-      </ArticleMotion>
+          {!note && (
+            <div className="shell grid gap-x-12 pt-14 lg:grid-cols-12 lg:pt-24">
+              {contents.length >= CONTENTS_FROM && <ArticleToc items={contents} />}
+              <div className="min-w-0 lg:col-span-9 lg:col-start-4">
+                <ArticleBody sections={sections} figures={post.figures} />
 
-      {/* ---------------- Previous / next ---------------- */}
-      {(newer || older) && (
-        <nav
-          aria-label="More articles"
-          className="mx-auto max-w-[88rem] border-t border-ink/10 px-5 py-14 md:px-8 lg:px-12 xl:px-20"
+                {treatment && (
+                  <p className="mt-14 max-w-[34.5rem] border-t border-ink/15 pt-6 text-[1.0625rem]/[1.6] lg:mt-20">
+                    <TreatmentLink treatment={treatment} />
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </article>
+
+        <section
+          aria-labelledby="related-title"
+          className="shell grid gap-x-12 gap-y-8 py-24 lg:grid-cols-12 lg:py-36"
         >
-          <div className="grid gap-6 sm:grid-cols-2">
-            {older ? (
-              <TransitionLink
-                href={`/blog/${older.slug}`}
-                className="group flex flex-col gap-3 rounded-2xl border border-ink/10 p-6 transition-colors hover:border-gold/40"
-              >
-                <span className="inline-flex items-center gap-2 font-body text-[0.68rem] tracking-[0.18em] text-slate/70 uppercase">
-                  <ArrowLeft aria-hidden className="size-3.5" />
-                  Earlier
-                </span>
-                <span className="font-display text-lg/snug text-ink transition-colors group-hover:text-gold-dark">
-                  {older.title}
-                </span>
-              </TransitionLink>
-            ) : (
-              <span />
-            )}
-
-            {newer && (
-              <TransitionLink
-                href={`/blog/${newer.slug}`}
-                className="group flex flex-col items-end gap-3 rounded-2xl border border-ink/10 p-6 text-right transition-colors hover:border-gold/40 sm:col-start-2"
-              >
-                <span className="inline-flex items-center gap-2 font-body text-[0.68rem] tracking-[0.18em] text-slate/70 uppercase">
-                  Later
-                  <ArrowRight aria-hidden className="size-3.5" />
-                </span>
-                <span className="font-display text-lg/snug text-ink transition-colors group-hover:text-gold-dark">
-                  {newer.title}
-                </span>
-              </TransitionLink>
-            )}
+          <h2
+            id="related-title"
+            data-reveal="lines"
+            className="max-w-[10ch] text-display-sm lg:col-span-3"
+          >
+            More from the Journal
+          </h2>
+          <div className="lg:col-span-9">
+            <ul>
+              {relatedTo(post).map((entry) => (
+                <li key={entry.slug} data-reveal="rise">
+                  <PostRow post={entry} />
+                </li>
+              ))}
+            </ul>
+            <div data-reveal="rise" className="border-t border-ink/15 pt-8">
+              <CtaPill href="/blog" label="All articles" variant="quiet" />
+            </div>
           </div>
-        </nav>
-      )}
-
-      {/* ---------------- Related ---------------- */}
-      {related.length > 0 && (
-        <section className="mx-auto max-w-[88rem] px-5 pb-24 md:px-8 lg:px-12 lg:pb-32 xl:px-20">
-          <div className="flex items-center gap-6">
-            <h2 className="shrink-0 font-display text-display-sm text-ink">
-              Keep reading
-            </h2>
-            <span aria-hidden className="h-px flex-1 bg-ink/12" />
-          </div>
-
-          <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {related.map((entry) => (
-              <BlogCard
-                key={entry.slug}
-                post={entry}
-                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 90vw"
-              />
-            ))}
-          </div>
-
-          <ClosingCta
-            title="Every result starts with a conversation"
-            body="No two cases are alike. A consultation is where the plan gets built around your skin, your history and what you actually want from treatment."
-            href="/reach-me"
-            label="Let's talk"
-          />
         </section>
-      )}
+      </Reveals>
+
+      <BookingBand
+        treatment={treatment?.slug}
+        body={
+          treatment &&
+          `It is where the plan is made. The booking form will open with “${treatment.name}” already chosen.`
+        }
+      />
     </main>
   );
 }

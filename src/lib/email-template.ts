@@ -1,76 +1,110 @@
+import { describeBooking, type BookingRequest } from '@/lib/booking';
+import { schedule } from '@/data/schedule';
+
 const escapeHtml = (value: string) =>
-  String(value)
+  value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#x27;');
 
-export type ContactSubmission = {
-  name: string;
-  phone: string;
-  email: string;
-  subject: string;
-  message: string;
-};
+// The brand palette by value. Mail clients drop stylesheets and know nothing of
+// CSS variables, so every rule is inline and every layout is a table.
+const INK = '#25122f';
+const DUSK = '#6d5a76';
+const EOSIN_DEEP = '#b02a58';
+const ROSE = '#efb3c0';
+const MOUNT = '#fcf9fb';
+const MOUNT_DEEP = '#f3ecf1';
+const RULE = '#ddd3dc';
 
-const row = (label: string, value: string) => `
-  <tr>
-    <td style="padding: 14px 0; border-bottom: 1px solid rgba(15,17,23,0.06);">
-      <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #7A8094; margin-bottom: 4px;">${label}</div>
-      <div style="font-size: 15px; color: #0F1117;">${value}</div>
-    </td>
-  </tr>`;
+const DISPLAY = "Ysabeau, 'Gill Sans', 'Gill Sans MT', Calibri, Arial, sans-serif";
+const BODY = "'Hanken Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-/** Branded HTML notification sent to the clinic on each contact submission. */
-export function renderContactEmail(data: ContactSubmission, year: number) {
-  const name = escapeHtml(data.name);
-  const phone = escapeHtml(data.phone);
-  const email = escapeHtml(data.email);
-  const subject = escapeHtml(data.subject);
-  const message = escapeHtml(data.message);
+const received = new Intl.DateTimeFormat('en-GB', {
+  timeZone: schedule.timeZone,
+  dateStyle: 'full',
+  timeStyle: 'short',
+});
 
-  return `
-    <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #F8F6F1; border-radius: 16px; overflow: hidden; border: 1px solid rgba(201,153,40,0.2);">
-      <div style="background: linear-gradient(90deg, transparent, #C99928, transparent); height: 2px;"></div>
-
-      <div style="padding: 40px 40px 32px; text-align: center; background: linear-gradient(135deg, #EFEFEB 0%, #F8F6F1 100%);">
-        <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 700; color: #0F1117; margin-bottom: 8px;">Dr. Christeen Youssef</div>
-        <div style="font-size: 12px; color: #7A8094; letter-spacing: 1px;">Aesthetic Dermatology &amp; Wellness</div>
-        <div style="margin-top: 16px; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #C99928;">New Contact Form Submission</div>
-      </div>
-
-      <div style="margin: 0 40px; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,153,40,0.25), transparent);"></div>
-
-      <div style="padding: 32px 40px;">
-        <table style="width: 100%; border-collapse: collapse;">
-          ${row('Name', `<strong style="font-weight: 600;">${name}</strong>`)}
-          ${row('Phone', phone)}
-          ${row('Email', `<a href="mailto:${email}" style="color: #C99928; text-decoration: none; font-weight: 500;">${email}</a>`)}
-          ${row('Subject', `<strong style="font-weight: 600;">${subject}</strong>`)}
-        </table>
-      </div>
-
-      <div style="margin: 0 40px; padding: 24px; background: #FFFFFF; border-radius: 12px; border: 1px solid rgba(201,153,40,0.15);">
-        <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #7A8094; margin-bottom: 12px;">Message</div>
-        <div style="font-size: 14px; color: #1A1D23; line-height: 1.8; white-space: pre-wrap;">${message}</div>
-      </div>
-
-      <div style="padding: 32px 40px; text-align: center; background: linear-gradient(135deg, #F8F6F1 0%, #EFEFEB 100%);">
-        <div style="margin-bottom: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,153,40,0.15), transparent);"></div>
-        <div style="font-size: 11px; color: #7A8094; letter-spacing: 0.5px;">
-          &copy; ${year} Dr. Christeen Youssef &middot; Aesthetic Dermatology &middot; Abu Dhabi, UAE
-        </div>
-      </div>
-    </div>`;
+export function bookingSubject(request: BookingRequest) {
+  const [about, day] = describeBooking(request).booking;
+  return `Booking request from ${request.name}: ${about.value} (${day.value})`;
 }
 
-export function renderContactText(data: ContactSubmission) {
-  return `Name:    ${data.name}
-Phone:   ${data.phone}
-Email:   ${data.email}
-Subject: ${data.subject}
+/** `value` is HTML. Escape it first. */
+const row = (label: string, value: string) => `
+              <tr>
+                <td valign="top" width="136" style="padding:12px 16px 12px 0; border-top:1px solid ${RULE}; font-family:${BODY}; font-size:15px; line-height:22px; color:${DUSK};">${label}</td>
+                <td valign="top" dir="auto" style="padding:12px 0; border-top:1px solid ${RULE}; font-family:${BODY}; font-size:16px; line-height:22px; color:${INK};">${value}</td>
+              </tr>`;
 
-Message:
-${data.message}`;
+const link = (href: string, text: string) =>
+  `<a href="${href}" style="color:${EOSIN_DEEP}; text-decoration:underline;">${text}</a>`;
+
+/** What the clinic receives. The booking comes first, then who is asking. */
+export function renderBookingEmail(request: BookingRequest, at = new Date()) {
+  const { booking, person, message } = describeBooking(request);
+  const [about, day, time] = booking.map(({ value }) => escapeHtml(value));
+  const [name, phone, email] = person.map(({ value }) => escapeHtml(value));
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Booking request</title>
+  </head>
+  <body style="margin:0; padding:0; background:${MOUNT_DEEP};">
+    <div style="display:none; max-height:0; overflow:hidden;">${name}: ${about}. ${day}, ${time.toLowerCase()}.</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${MOUNT_DEEP};">
+      <tr>
+        <td align="center" style="padding:24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; background:${MOUNT};">
+            <tr>
+              <td style="padding:28px 28px 30px; background:${INK};">
+                <p style="margin:0; font-family:${BODY}; font-size:15px; line-height:22px; color:${ROSE};">Booking request from the website</p>
+                <h1 style="margin:14px 0 0; font-family:${DISPLAY}; font-size:32px; line-height:36px; font-weight:400; color:${MOUNT};">${about}</h1>
+                <p style="margin:10px 0 0; font-family:${BODY}; font-size:18px; line-height:26px; color:${MOUNT};">${day}, ${time.toLowerCase()}</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 28px; background:${ROSE}; font-family:${BODY}; font-size:16px; line-height:24px; color:${INK};">Nothing is booked yet. The patient has been told the clinic will contact them to confirm a time.</td>
+            </tr>
+            <tr>
+              <td style="padding:28px 28px 8px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${row('About', about)}${row('Preferred day', day)}${row('Preferred time', time)}${row('Name', `<strong style="font-weight:600;">${name}</strong>`)}${row('Phone', link(`tel:${phone.replace(/[^\d+]/g, '')}`, phone))}${row('Email', link(`mailto:${email}`, email))}${message ? row('Message', escapeHtml(message).replace(/\r?\n/g, '<br>')) : ''}
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 28px 28px; font-family:${BODY}; font-size:14px; line-height:21px; color:${DUSK};">Reply to this email to write to ${name}. Received ${received.format(at)}, Abu Dhabi time.</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+/** The same thing for a client that shows plain text. */
+export function renderBookingText(request: BookingRequest, at = new Date()) {
+  const { booking, person, message } = describeBooking(request);
+  const lines = (rows: typeof booking) =>
+    rows.map(({ label, value }) => `${`${label}:`.padEnd(16)}${value}`).join('\n');
+
+  return `BOOKING REQUEST FROM THE WEBSITE
+
+${lines(booking)}
+
+${lines(person)}
+${message ? `\nMessage:\n${message}\n` : ''}
+Nothing is booked yet. The patient has been told the clinic will contact them
+to confirm a time. Reply to this email to write to them.
+
+Received ${received.format(at)}, Abu Dhabi time.
+`;
 }

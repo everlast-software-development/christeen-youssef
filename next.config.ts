@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/gallery', destination: '/before-and-after', permanent: true },
+      { source: '/blogs', destination: '/blog', permanent: true },
       { source: '/blogs/:slug', destination: '/blog/:slug', permanent: true },
 
       // /appointment was a scaffold and /publications a page that has been

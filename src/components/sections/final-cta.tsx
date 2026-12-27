@@ -74,7 +74,7 @@ export function FinalCta() {
       // Opaque and above everything before it: the hero is sticky for the whole
       // page. The hairline separates it from the Partners section, which ends on
       // the same cream.
-      className="relative z-20 overflow-hidden border-t border-ink/10 bg-cream py-20 text-ink lg:py-28"
+      className="relative z-20 overflow-hidden border-t border-ink/10 bg-mount py-20 text-ink lg:py-28"
     >
       {/* Warm bloom, the same device the other sections use. */}
       <div
@@ -82,7 +82,7 @@ export function FinalCta() {
         className="pointer-events-none absolute bottom-0 left-1/4 size-[34rem] -translate-x-1/2 translate-y-1/2 rounded-full opacity-60 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(201,153,40,0.14), transparent 70%)',
+            'radial-gradient(circle, rgba(224,80,122,0.14), transparent 70%)',
         }}
       />
 
@@ -100,12 +100,12 @@ export function FinalCta() {
             <div
               data-item
               aria-hidden
-              className="mt-7 h-px w-24 origin-left bg-gradient-gold"
+              className="mt-7 h-px w-24 origin-left bg-eosin"
             />
 
             <p
               data-item
-              className="mt-8 max-w-xl font-body text-[0.98rem]/relaxed text-slate lg:text-base/relaxed"
+              className="mt-8 max-w-xl font-body text-[0.98rem]/relaxed text-dusk lg:text-base/relaxed"
             >
               Schedule a highly personalized consultation today &amp;
               experience the pinnacle of aesthetic dermatology. Let us craft a
@@ -118,13 +118,13 @@ export function FinalCta() {
               field that is meant to be pressed. */}
           <div
             data-item
-            className="rounded-3xl border border-cream/10 bg-ink p-7 text-cream lg:p-9"
+            className="rounded-3xl border border-mount/10 bg-ink p-7 text-mount lg:p-9"
           >
-            <p className="font-body text-[0.68rem] tracking-[0.2em] text-gold uppercase">
+            <p className="font-body text-[0.68rem] tracking-[0.2em] text-eosin uppercase">
               Take the First Step
             </p>
 
-            <p className="mt-4 font-body text-[0.95rem]/relaxed text-cream/70">
+            <p className="mt-4 font-body text-[0.95rem]/relaxed text-mount/70">
               Our dedicated patient coordinators are ready to assist you right
               now.
             </p>
@@ -139,11 +139,11 @@ export function FinalCta() {
                 href={TEL}
                 label="Call Directly"
                 onDark
-                className="border-cream/15 bg-transparent"
+                className="border-mount/15 bg-transparent"
               />
             </div>
 
-            <p className="mt-6 font-body text-[0.8rem] text-cream/45">
+            <p className="mt-6 font-body text-[0.8rem] text-mount/45">
               {schedule.phone} &middot; {schedule.workingDays[0]}&ndash;
               {schedule.workingDays[schedule.workingDays.length - 1]},{' '}
               {schedule.hours}

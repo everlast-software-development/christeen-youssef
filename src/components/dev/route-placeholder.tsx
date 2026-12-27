@@ -16,19 +16,19 @@ export function RoutePlaceholder({
   note?: string;
 }) {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-cream px-6">
+    <main className="flex min-h-svh items-center justify-center bg-mount px-6">
       <div className="container-brand max-w-2xl text-center">
-        <p className="font-body text-xs tracking-[0.25em] text-gold uppercase">
+        <p className="font-body text-xs tracking-[0.25em] text-eosin uppercase">
           Pending rebuild
         </p>
 
         <h1 className="mt-6 font-display text-display-md text-ink">{title}</h1>
 
-        <p className="mt-4 font-body text-slate">
+        <p className="mt-4 font-body text-dusk">
           {note ?? 'This route is scaffolded. Content and motion come next.'}
         </p>
 
-        <code className="mt-6 inline-block rounded-md bg-cream-dark px-3 py-1.5 font-mono text-sm text-ink-soft">
+        <code className="mt-6 inline-block rounded-md bg-mount-deep px-3 py-1.5 font-mono text-sm text-ink-soft">
           {route}
         </code>
 

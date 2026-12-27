@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { ReactLenis, useLenis } from 'lenis/react';
-import { useReducedMotion } from 'motion/react';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 
 /**
@@ -30,7 +30,33 @@ function LenisGsapBridge() {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
+    // Back and Forward put the page where it was left. A glide still running from
+    // the wheel would carry on over the top of that, so it is dropped first.
+    const settle = () => {
+      if (lenis.isStopped) return;
+      lenis.stop();
+      lenis.start();
+    };
+    window.addEventListener('popstate', settle);
+
+    // Crossing a breakpoint, as a tablet does when it is turned, makes GSAP
+    // rebuild its triggers from the top of the page and then scroll back. It
+    // forgets where to if one of those triggers was made inside matchMedia, and
+    // the reader is left at the top, so remember it here.
+    let place = 0;
+    const keep = () => {
+      place = window.scrollY;
+    };
+    const putBack = () => {
+      if (window.scrollY !== place) window.scrollTo(0, place);
+    };
+    ScrollTrigger.addEventListener('revert', keep);
+    ScrollTrigger.addEventListener('matchMedia', putBack);
+
     return () => {
+      ScrollTrigger.removeEventListener('revert', keep);
+      ScrollTrigger.removeEventListener('matchMedia', putBack);
+      window.removeEventListener('popstate', settle);
       lenis.off('scroll', ScrollTrigger.update);
       gsap.ticker.remove(raf);
       gsap.ticker.lagSmoothing(500, 33);
@@ -40,12 +66,13 @@ function LenisGsapBridge() {
   return null;
 }
 
+/**
+ * Lenis is mounted for everyone, so the tree is the same on the server and in
+ * every browser. A reader who asks for less motion gets the browser's own wheel,
+ * and Lenis itself makes their jumps instant.
+ */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  // null until detected, so this is falsy on the server and during hydration
-  // and only drops to native scrolling once reduced motion is confirmed.
-  const reducedMotion = useReducedMotion();
-
-  if (reducedMotion) return <>{children}</>;
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   return (
     <ReactLenis
@@ -58,7 +85,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
         // one wheel tick can throw the page no matter how hard it is spun.
         duration: 1.35,
         wheelMultiplier: 0.7,
-        smoothWheel: true,
+        smoothWheel: !reduced,
         // Touch devices keep native scrolling — smoothing it feels laggy.
         syncTouch: false,
       }}

@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
-import { AboutHero } from '@/components/about/about-hero';
 import { AboutBody } from '@/components/about/about-body';
+import { AboutHero } from '@/components/about/about-hero';
+import { BookingBand } from '@/components/sections/booking-band';
 
 export const metadata: Metadata = {
-  title: 'About Me',
+  title: 'About',
   description:
-    "The training, research and clinical philosophy behind Dr. Christeen Youssef's practice in Abu Dhabi.",
+    'Dr. Christeen Youssef is a dermatologist in Abu Dhabi, practising in the UAE since 2006. Her appointments, research, conference talks and teaching.',
 };
 
 export default function Page() {
   return (
-    <main>
+    <main id="main">
       <AboutHero />
       <AboutBody />
+      <BookingBand />
     </main>
   );
 }

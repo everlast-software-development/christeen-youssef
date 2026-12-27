@@ -4,38 +4,68 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The healing section has two layouts: `live`, held on screen and driven by
+   scroll, and `still`, a list. The section carries data-live when it can run. */
+@custom-variant live {
+    @media (prefers-reduced-motion: no-preference) {
+        &:is([data-live] *) {
+            @slot;
+        }
+    }
+}
+@custom-variant still {
+    @media (prefers-reduced-motion: reduce) {
+        &:is([data-live] *) {
+            @slot;
+        }
+    }
+    &:is([data-still] *) {
+        @slot;
+    }
+}
+
 /* ============================================================================
    BRAND TOKENS — Dr. Christeen Youssef
-   Gold #C99928 / Cream #F8F6F1 / Ink #0F1117, carried over from the original
-   brand and the transactional email template.
+
+   The palette is the one a dermatologist sees down a microscope. Haematoxylin
+   and eosin is the standard stain for skin: nuclei take the violet, tissue
+   takes the pink, and the slide mount is a cool near-white. See DESIGN.md.
    ========================================================================== */
 
 @theme inline {
     /* Typography */
-    --font-sans: var(--font-geist), var(--font-cairo);
-    --font-body: var(--font-geist), var(--font-cairo);
-    --font-display: var(--font-playfair);
-    --font-redound: var(--font-redound);
-    --font-heading: var(--font-playfair);
+    --font-sans: var(--font-hanken);
+    --font-body: var(--font-hanken);
+    --font-display: var(--font-ysabeau);
+    --font-heading: var(--font-ysabeau);
 
-    /* Brand scale — usable as text-gold, bg-cream, border-gold/20, etc. */
-    --color-gold: var(--gold);
-    --color-gold-light: var(--gold-light);
-    --color-gold-dark: var(--gold-dark);
-    --color-cream: var(--cream);
-    --color-cream-dark: var(--cream-dark);
+    /* Brand scale — usable as text-eosin, bg-mount, border-ink/15, etc. */
     --color-ink: var(--ink);
     --color-ink-soft: var(--ink-soft);
-    --color-slate: var(--slate);
+    --color-ink-raised: var(--ink-raised);
+    --color-eosin: var(--eosin);
+    --color-eosin-light: var(--eosin-light);
+    --color-eosin-deep: var(--eosin-deep);
+    --color-rose: var(--rose);
+    --color-rose-soft: var(--rose-soft);
+    --color-mount: var(--mount);
+    --color-mount-deep: var(--mount-deep);
+    --color-dusk: var(--dusk);
 
-    /* Editorial type scale for display headings */
-    --text-display-sm: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-    --text-display-md: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
-    --text-display-lg: clamp(2.75rem, 1.7rem + 4.6vw, 5.5rem);
+    /* Display scale. Each step carries its own leading, because display type
+       inheriting body leading is what makes large headings fall apart. */
+    --text-display-xs: clamp(1.5rem, 1.32rem + 0.8vw, 2rem);
+    --text-display-xs--line-height: 1.14;
+    --text-display-sm: clamp(1.95rem, 1.6rem + 1.6vw, 2.9rem);
+    --text-display-sm--line-height: 1.08;
+    --text-display-md: clamp(2.5rem, 1.85rem + 3vw, 4.4rem);
+    --text-display-md--line-height: 1;
+    --text-display-lg: clamp(3.1rem, 2rem + 5vw, 6.75rem);
+    --text-display-lg--line-height: 0.94;
 
-    /* Motion — shared easing so Motion/GSAP/CSS agree */
+    /* Motion — shared easing so Motion, GSAP and CSS agree */
     --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-brand-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-part: cubic-bezier(0.76, 0, 0.18, 1);
 
     /* shadcn token surface */
     --color-sidebar-ring: var(--sidebar-ring);
@@ -79,117 +109,61 @@
 }
 
 :root {
-    /* Raw brand values */
-    --gold: #c99928;
-    --gold-light: #e8c86a;
-    --gold-dark: #a67d1c;
-    --cream: #f8f6f1;
-    --cream-dark: #efefeb;
-    --ink: #0f1117;
-    --ink-soft: #1a1d23;
-    --slate: #7a8094;
+    /* Haematoxylin — the violet half of the stain. Text and dark fields. */
+    --ink: #25122f;
+    --ink-soft: #46324f;
+    --ink-raised: #341d40;
 
-    --gradient-gold: linear-gradient(135deg, #c99928 0%, #e8c86a 50%, #c99928 100%);
-    /* Hero: cream lifting into warm gold toward the lower right, so the
-       portrait on that side sits against the richest part of the field. */
-    --gradient-hero: linear-gradient(
-        to top,
-        #eee0bd 0%,
-        #f5efe0 38%,
-        #faf8f3 72%,
-        #fdfcfa 100%
-    );
-    --shadow-gold-glow: 0 0 32px rgba(201, 153, 40, 0.22);
+    /* Eosin — the pink half. `eosin` is for marks and large type; small text on
+       a light field takes `eosin-deep` (6:1 on mount), and on ink takes
+       `eosin-light`. White on plain eosin is only 3.6:1. */
+    --eosin: #e0507a;
+    --eosin-light: #f6a3b8;
+    --eosin-deep: #b02a58;
 
-    /* Hero name: same warm family as --gradient-hero, a couple of steps down.
-       Multiplied against the background it deepens automatically wherever the
-       backdrop deepens, so the type reads as tone rather than a pasted colour. */
-    --gradient-name: linear-gradient(
-        176deg,
-        #f2e6c8 0%,
-        #dfc691 42%,
-        #ebdcb4 78%,
-        #dcc490 100%
-    );
+    /* Stained tissue at low power. `rose` is a field colour, not an accent. */
+    --rose: #efb3c0;
+    --rose-soft: #f9e4e8;
 
-    /* Just the travelling highlight — mostly transparent, so the tonal base
-       layer underneath always fills the glyphs. Fades to zero alpha of its own
-       colour rather than `transparent`, which would interpolate through grey. */
-    --gradient-shimmer: linear-gradient(
-        100deg,
-        rgba(250, 242, 222, 0) 38%,
-        rgba(252, 246, 231, 0.9) 50%,
-        rgba(250, 242, 222, 0) 62%
-    );
+    /* The slide mount: a cool white, deliberately not cream. */
+    --mount: #fcf9fb;
+    --mount-deep: #f3ecf1;
 
-    /* Semantic mapping (light) */
-    --background: #ffffff;
-    --foreground: #1a1d23;
+    --dusk: #6d5a76;
+
+    /* Semantic mapping */
+    --background: #fcf9fb;
+    --foreground: #25122f;
     --card: #ffffff;
-    --card-foreground: #1a1d23;
+    --card-foreground: #25122f;
     --popover: #ffffff;
-    --popover-foreground: #1a1d23;
-    /* Ink on gold is ~8:1; white on gold is ~2.3:1, so gold buttons take ink text. */
-    --primary: #c99928;
-    --primary-foreground: #0f1117;
-    --secondary: #f8f6f1;
-    --secondary-foreground: #0f1117;
-    --muted: #f8f6f1;
-    --muted-foreground: #7a8094;
-    --accent: #efefeb;
-    --accent-foreground: #0f1117;
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: #e7e3da;
-    --input: #e7e3da;
-    --ring: #c99928;
-    --chart-1: #c99928;
-    --chart-2: #e8c86a;
-    --chart-3: #7a8094;
-    --chart-4: #a67d1c;
-    --chart-5: #0f1117;
+    --popover-foreground: #25122f;
+    --primary: #b02a58;
+    --primary-foreground: #fcf9fb;
+    --secondary: #f3ecf1;
+    --secondary-foreground: #25122f;
+    --muted: #f3ecf1;
+    --muted-foreground: #6d5a76;
+    --accent: #f9e4e8;
+    --accent-foreground: #25122f;
+    --destructive: #b3261e;
+    --border: #e6dbe3;
+    --input: #d9cbd6;
+    --ring: #b02a58;
+    --chart-1: #b02a58;
+    --chart-2: #e0507a;
+    --chart-3: #6d5a76;
+    --chart-4: #46324f;
+    --chart-5: #25122f;
     --radius: 0.75rem;
-    --sidebar: #f8f6f1;
-    --sidebar-foreground: #1a1d23;
-    --sidebar-primary: #c99928;
-    --sidebar-primary-foreground: #0f1117;
-    --sidebar-accent: #efefeb;
-    --sidebar-accent-foreground: #0f1117;
-    --sidebar-border: #e7e3da;
-    --sidebar-ring: #c99928;
-}
-
-.dark {
-    /* Lighter gold carries better on ink backgrounds */
-    --gold: #e8c86a;
-    --gold-light: #f3dfa4;
-    --gold-dark: #c99928;
-
-    --background: #0f1117;
-    --foreground: #f8f6f1;
-    --card: #1a1d23;
-    --card-foreground: #f8f6f1;
-    --popover: #1a1d23;
-    --popover-foreground: #f8f6f1;
-    --primary: #e8c86a;
-    --primary-foreground: #0f1117;
-    --secondary: #1a1d23;
-    --secondary-foreground: #f8f6f1;
-    --muted: #1a1d23;
-    --muted-foreground: #a8aebf;
-    --accent: #22262e;
-    --accent-foreground: #f8f6f1;
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: rgba(248, 246, 241, 0.12);
-    --input: rgba(248, 246, 241, 0.16);
-    --ring: #e8c86a;
-    --sidebar: #0f1117;
-    --sidebar-foreground: #f8f6f1;
-    --sidebar-primary: #e8c86a;
-    --sidebar-primary-foreground: #0f1117;
-    --sidebar-accent: #22262e;
-    --sidebar-accent-foreground: #f8f6f1;
-    --sidebar-border: rgba(248, 246, 241, 0.12);
-    --sidebar-ring: #e8c86a;
+    --sidebar: #f3ecf1;
+    --sidebar-foreground: #25122f;
+    --sidebar-primary: #b02a58;
+    --sidebar-primary-foreground: #fcf9fb;
+    --sidebar-accent: #f9e4e8;
+    --sidebar-accent-foreground: #25122f;
+    --sidebar-border: #e6dbe3;
+    --sidebar-ring: #b02a58;
 }
 
 @layer base {
@@ -203,10 +177,9 @@
         scroll-behavior: auto;
         -webkit-text-size-adjust: 100%;
 
-        /* The gold bar at the top is the scroll indicator, so the native
-           scrollbar is hidden. Scrolling itself is unaffected. Hiding it also
-           removes the gutter, which makes 100vw match the real client width —
-           worth knowing, since the page transition is sized in vw. */
+        /* The bar at the top is the scroll indicator, so the native scrollbar
+           is hidden. Hiding it also removes the gutter, which makes 100vw match
+           the real client width — the full-bleed fields depend on that. */
         scrollbar-width: none;
         -ms-overflow-style: none;
     }
@@ -219,12 +192,14 @@
     body {
         @apply bg-background text-foreground antialiased;
         /* clip, not hidden: overflow-x: hidden turns body into a scroll
-           container, which fights Lenis for control of the scroll. */
+           container, which fights Lenis and breaks every sticky section. */
         overflow-x: clip;
     }
 
     h1, h2, h3, h4 {
         @apply font-display;
+        font-weight: 400;
+        letter-spacing: -0.022em;
         text-wrap: balance;
     }
 
@@ -233,8 +208,19 @@
     }
 
     ::selection {
-        background: var(--gold);
-        color: var(--ink);
+        background: var(--eosin);
+        color: var(--mount);
+    }
+
+    /* One focus ring for the whole site, visible on every field colour. */
+    :where(a, button, summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--eosin-deep);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    :where([data-header-surface='dark']) :where(a, button, summary, [tabindex]):focus-visible {
+        outline-color: var(--eosin-light);
     }
 }
 
@@ -242,55 +228,44 @@
    BRAND UTILITIES
    ========================================================================== */
 
-@utility text-gradient-gold {
-    background: var(--gradient-gold);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-}
-
-@utility bg-gradient-gold {
-    background: var(--gradient-gold);
-}
-
-@utility glow-gold {
-    box-shadow: var(--shadow-gold-glow);
-}
-
-/* Page gutter + max width, matching the old --container-max: 1280px */
-@utility container-brand {
+/* The page measure. One gutter for every section, so left edges line up all the
+   way down the page. */
+@utility shell {
     width: 100%;
-    max-width: 80rem;
+    max-width: 90rem;
     margin-inline: auto;
     padding-inline: 1.25rem;
 
     @variant md {
-        padding-inline: 2rem;
+        padding-inline: 2.5rem;
     }
 
-    @variant lg {
-        padding-inline: 2.5rem;
+    @variant xl {
+        padding-inline: 4rem;
     }
 }
 
-/* Characters produced by SplitText for the hero name. */
-.hero-char {
-    /* Two layers: the highlight travels across the word on top, the tonal
-       gold sits underneath and never moves. Without that base layer the
-       glyphs go invisible the moment the highlight sweeps past them.
-       --word-w and --char-x are set per line/character after the split. */
-    background-image: var(--gradient-shimmer), var(--gradient-name);
-    background-size: var(--word-w, 240%) 100%, 100% 100%;
-    background-position:
-        calc(var(--shimmer, 0px) - var(--char-x, 0px)) 0,
-        0 0;
-    background-repeat: no-repeat, no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    mix-blend-mode: multiply;
+/* Body copy at reading size, in the secondary ink. */
+@utility prose-brand {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--dusk);
+}
+
+/* Section labels. Sentence case and a real weight: tracked-out capitals are the
+   thing this rebrand is moving away from. */
+@utility label-brand {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--eosin-deep);
+}
+
+/* Heading lines are masked while they rise. Display type is set tighter than its
+   own descenders, so the mask is given room below the line and takes it back. */
+.reveal-line-mask {
+    padding-bottom: 0.2em;
+    margin-bottom: -0.2em;
 }
 
 /* Lenis: required for the smooth-scroll wrapper to behave */

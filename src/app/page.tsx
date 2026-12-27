@@ -1,39 +1,33 @@
+import { BookingBand } from '@/components/sections/booking-band';
+import { HealingSection } from '@/components/sections/healing-section';
 import { HeroSection } from '@/components/sections/hero-section';
-import { AboutSection } from '@/components/sections/about-section';
-import { PrinciplesSection } from '@/components/sections/principles-section';
-import { ManifestoBand } from '@/components/sections/manifesto-band';
-import { ExpertiseSection } from '@/components/sections/expertise-section';
-import { BlogSection } from '@/components/sections/blog-section';
+import { IntroductionSection } from '@/components/sections/introduction-section';
+import { JournalSection } from '@/components/sections/journal-section';
 import { PartnersSection } from '@/components/sections/partners-section';
-import { FinalCta } from '@/components/sections/final-cta';
+import { ResultsSection } from '@/components/sections/results-section';
+import { TreatmentsSection } from '@/components/sections/treatments-section';
+import { YearsSection } from '@/components/sections/years-section';
+
+// Once a day, in seconds. The print in YearsSection has a ridge for the year we
+// are in, and a new year should not have to wait for a deploy to be drawn.
+export const revalidate = 86400;
 
 export default function Home() {
   return (
-    <main>
-      <HeroSection />
-
-      {/* A held beat between the two sections. The hero is sticky and About
-          slides over it, so a transparent spacer does not open a gap — it buys
-          extra scroll with the hero still pinned and fully visible, letting it
-          land before the ink panel arrives.
-
-          Collapsed below lg, where the hero is not sticky: with nothing pinned
-          behind it a transparent spacer stops being a held beat and becomes a
-          band of the document's white between the hero and About. */}
-      <div aria-hidden className="h-0 lg:h-[22svh]" />
-
-      <AboutSection />
-      <PrinciplesSection />
-
-      <ManifestoBand />
-
-      <ExpertiseSection />
-
-      <BlogSection />
-
+    <main id="main">
+      {/* The hero is sticky, and holds only for as long as this box does: the
+          introduction rides up over it, and then both leave together. */}
+      <div className="relative">
+        <HeroSection />
+        <IntroductionSection />
+      </div>
+      <HealingSection />
+      <TreatmentsSection />
+      <YearsSection through={new Date().getFullYear()} />
+      <ResultsSection />
+      <JournalSection />
       <PartnersSection />
-
-      <FinalCta />
+      <BookingBand />
     </main>
   );
 }

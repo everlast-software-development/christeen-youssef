@@ -92,7 +92,7 @@ export function BlogSection() {
       id="journal"
       // Opaque and above everything before it: the hero is sticky for the whole
       // page, and Expertise pins over it directly above this.
-      className="relative z-20 overflow-hidden border-t border-ink/10 bg-cream py-24 text-ink lg:py-32"
+      className="relative z-20 overflow-hidden border-t border-ink/10 bg-mount py-24 text-ink lg:py-32"
     >
       {/* Warm bloom, the same device every other section uses. */}
       <div
@@ -100,14 +100,14 @@ export function BlogSection() {
         className="pointer-events-none absolute top-0 right-0 size-[38rem] translate-x-1/3 -translate-y-1/3 rounded-full opacity-60 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(201,153,40,0.12), transparent 70%)',
+            'radial-gradient(circle, rgba(224,80,122,0.12), transparent 70%)',
         }}
       />
 
       <div className="relative mx-auto max-w-7xl px-5 md:px-8 lg:px-12 xl:px-20">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div>
-            <p className="font-body text-[0.72rem] tracking-[0.24em] text-gold-dark uppercase sm:text-[0.78rem]">
+            <p className="font-body text-[0.72rem] tracking-[0.24em] text-eosin-deep uppercase sm:text-[0.78rem]">
               Journal
             </p>
 
@@ -121,7 +121,7 @@ export function BlogSection() {
             <div
               data-rule
               aria-hidden
-              className="mt-7 h-px w-24 origin-left bg-gradient-gold"
+              className="mt-7 h-px w-24 origin-left bg-eosin"
             />
           </div>
 

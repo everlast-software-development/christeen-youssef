@@ -1,14 +1,9 @@
 import type { BlogPost, ImageFocus } from '@/types';
 
 /**
- * Where a photograph is anchored when the post says nothing.
- *
- * The two frames want different answers. In the article hero, faces sit above
- * centre in most of these and a wide crop of a portrait photograph centred on
- * 50% lands on the chin — so that default pulls up to 32%. The carousel runs
- * the posts back to back, and a shared centre crop is what makes the run read
- * as one sequence rather than a set of separately-tuned stills, so it stays at
- * dead centre and only a post that actually needs otherwise opts out.
+ * Where a photograph is anchored when the post says nothing. Faces sit above
+ * centre in most of these, and a wide crop of a portrait centred on 50% lands
+ * on the chin.
  */
 const DEFAULT_FOCUS = {
   hero: '50% 32%',
@@ -23,25 +18,60 @@ function resolve(focus: ImageFocus | undefined, surface: 'hero' | 'carousel') {
 }
 
 /**
- * The `object-position` for a post's photograph in the article hero.
- *
- * The hero was written as the carousel slide stopped — same crop, so clicking a
- * slide lands you on the frame you clicked. That still holds for every post that
- * gives `imageFocus` a bare string, which is the intended case.
- *
- * It does not hold where a post sets the two separately, because the frames are
- * not actually the same shape: the hero is `min-h-[78svh]` and static, the
- * carousel is `h-[90svh]` and spends its whole hold scaled between 1.16 and 1.
- * On a laptop that difference is several hundred pixels of crop, which is enough
- * to put a face inside one frame and outside the other. Where those pull apart,
- * a subject in frame beats a promise about continuity.
+ * The `object-position` for a post's photograph. Every frame in the Journal
+ * reads it, so the crop someone clicks in the list is the crop they land on.
  */
 export function heroFocus(post: BlogPost) {
   return resolve(post.imageFocus, 'hero');
 }
 
-/** The same, for the listing carousel. See `heroFocus` on why they can differ. */
+/**
+ * The small square beside a title on a phone loses a third of the width, which
+ * is where the subject is in these.
+ */
+const SQUARE: Record<string, string> = {
+  // She stands at the right-hand edge of a slide that fills the rest of it.
+  'svf-diabetic-foot-treatment': '96% 0%',
+};
+
+export function squareFocus(post: BlogPost) {
+  return SQUARE[post.slug] ?? heroFocus(post);
+}
+
+/** The centred variant, for a run of slides. */
 export function carouselFocus(post: BlogPost) {
   return resolve(post.imageFocus, 'carousel');
 }
 
+/**
+ * What each lead photograph shows, for anyone who cannot see it.
+ *
+ * Limited to what is in the frame or what the article itself says about it.
+ * Someone is named only where the article or the picture names them.
+ */
+const ALT: Record<string, string> = {
+  'german-university-scientific-collaboration-agreement':
+    'Two men in jackets at a table, signing papers.',
+  'american-board-cooperation-agreement':
+    'Six people standing in front of the Everlast sign, between the American flag and the banner of the American Board.',
+  'isds-regenerative-dermatology-leadership':
+    'Dr. Christeen Youssef speaking beside a podium that carries her name and the ISDS logo.',
+  'sabah-al-emarat-revolutionary-scarfree':
+    'Dr. Christeen on the set of Sabah Al Emarat.',
+  'svf-diabetic-foot-treatment':
+    'A speaker with a microphone in front of a slide that reads: From innovation to hope, tissue engineering.',
+  'international-conference-journals':
+    'Four people on stage holding awards at the 4th Abu Dhabi International Conference in Dermatology and Aesthetics.',
+  'success-story-client-everlast':
+    'A woman smiling in an armchair, in front of a backdrop of DNA strands.',
+  'botulinum-neurotoxin-consensus':
+    'Gloved hands giving an injection beside a woman’s eye.',
+  'advance-thread-lifting-techniques':
+    'A certificate being presented on a conference stage.',
+  'hands-on-laser-ebd-teaching-courses':
+    'Eight people on stage under a slide titled Hands on Laser and EBD Teaching Course.',
+};
+
+export function heroAlt(post: BlogPost) {
+  return ALT[post.slug] ?? '';
+}

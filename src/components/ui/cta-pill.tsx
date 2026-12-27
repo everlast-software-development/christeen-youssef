@@ -1,84 +1,93 @@
 'use client';
 
+import { CLEAR_OF_HEADER } from '@/components/layout/clear-of-header';
 import { TransitionLink } from '@/components/ui/transition-link';
 import { TextReveal } from '@/components/ui/cascade-text';
 import { cn } from '@/lib/utils';
 
-type CtaPillProps = {
-  href: string;
-  label: string;
-  className?: string;
-  /** The header takes it out of the tab order while the menu is open. */
-  tabIndex?: number;
-  /**
-   * Over a dark surface. Only the shell inverts — the gold fill is the same
-   * either way, which is why the label has to go ink on hover here: cream on
-   * gold is about 2.3:1, and that is the reason gold buttons take ink text
-   * everywhere else on this site.
-   */
+type Look = {
+  /** `solid` is the one action a section is for. `quiet` is every other one. */
+  variant?: 'solid' | 'quiet';
+  /** Over an ink field. */
   onDark?: boolean;
 };
 
-/** Shared by both exports, so the two can never drift out of step. */
-const PILL_SHELL =
-  // w-fit because `flex` is block-level: in a flex row the pill shrink-wraps on
-  // its own, but given a block parent it stretched to the full column. That is
-  // how the carousel's "Read article" came to run the entire width of the slide
-  // and sit under the arrow buttons at the other end of it. A pill is sized by
-  // its label everywhere; no call site wants it edge to edge.
-  'group relative flex h-12 w-fit items-center justify-center overflow-hidden rounded-full px-6 font-body text-sm tracking-[0.14em] whitespace-nowrap uppercase transition-colors duration-500';
+type CtaPillProps = Look & {
+  href: string;
+  label: string;
+  className?: string;
+  tabIndex?: number;
+  /** The page it leads to is the one on screen, so it steps back to `quiet`. */
+  current?: boolean;
+  /** Runs before the page transition starts. Closes the menu, for one. */
+  onBeforeNavigate?: () => void;
+};
 
-// Both, deliberately: `hover:` drives the cascade when the pill itself is
-// hovered, `group-hover:` lets an outer group drive it — a wrapper with a badge
-// or an icon beside the label counts as a hover even though the pointer never
-// touches the text.
-const PILL_CASCADE = 'group-hover:[--cascade:1] hover:[--cascade:1]';
+const SHELL =
+  // w-fit because `flex` is block-level: given a block parent it would stretch
+  // to the full column. A pill is sized by its label everywhere.
+  // Forced colours drop the fill, so there it is given an edge instead.
+  'group/pill relative flex h-13 w-fit items-center justify-center overflow-hidden rounded-full px-7 font-body text-[0.975rem] font-medium whitespace-nowrap transition-colors duration-500 ease-brand forced-colors:border';
+
+const CASCADE = 'hover:[--cascade:1] focus-visible:[--cascade:1]';
+
+function look({ variant = 'solid', onDark = false }: Look) {
+  if (variant === 'solid') {
+    return onDark
+      ? { shell: 'bg-rose text-ink', fill: 'bg-mount' }
+      : { shell: 'bg-ink text-mount', fill: 'bg-eosin-deep' };
+  }
+
+  return onDark
+    ? {
+        shell: 'border border-mount/30 text-mount hover:text-ink focus-visible:text-ink',
+        fill: 'bg-mount',
+      }
+    : {
+        shell: 'border border-ink/25 text-ink hover:text-mount focus-visible:text-mount',
+        fill: 'bg-ink',
+      };
+}
+
+/** The fill opens from a seam across the middle: the site's one gesture, at button size. */
+function Fill({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'absolute inset-0 origin-center scale-y-0 transition-transform duration-500 ease-part group-hover/pill:scale-y-100 group-focus-visible/pill:scale-y-100',
+        className,
+      )}
+    />
+  );
+}
 
 /**
- * The site's primary call to action: a glass pill that fills with gold from the
- * base up on hover while the label cascades character by character.
- *
- * Lifted out of site-header.tsx, which was the only place it existed. It is
- * here rather than duplicated because it is the one CTA design on the site —
- * two copies of this much hover choreography drift apart the first time either
- * is touched, and then the page-level CTA quietly stops matching the header.
- *
- * Not the shadcn `Button`: that carries its own variants and focus treatment,
- * and wrapping this in it would mean fighting them.
+ * The site's call to action. One component, so the header, the sections and the
+ * article footers cannot drift apart.
  */
 export function CtaPill({
   href,
   label,
   className,
   tabIndex,
-  onDark = false,
+  current = false,
+  variant = current ? 'quiet' : 'solid',
+  onDark,
+  onBeforeNavigate,
 }: CtaPillProps) {
-  const classes = cn(
-    PILL_SHELL,
-    PILL_CASCADE,
-    'border backdrop-blur-md',
-    onDark
-      ? 'border-cream/25 bg-cream/10 text-cream hover:text-ink'
-      : 'border-ink/15 bg-white/40 text-ink',
-    className,
-  );
+  const { shell, fill } = look({ variant, onDark });
+  const classes = cn(SHELL, CASCADE, CLEAR_OF_HEADER, shell, className);
 
   const inner = (
     <>
-      {/* Scales from the bottom edge, so the gold rises into the pill rather
-          than fading in over it. */}
-      <span
-        aria-hidden
-        className="absolute inset-0 origin-bottom scale-y-0 bg-gradient-gold transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
-      />
-
+      <Fill className={fill} />
       <TextReveal text={label} className="relative" />
     </>
   );
 
-  // Only in-app routes go through the ink curtain. A `tel:` or `mailto:` handed
-  // to TransitionLink would be intercepted and pushed at the router, which
-  // cannot navigate to it — the dialler would simply never open.
+  // Only in-app routes go through the page transition. A `tel:` or `mailto:`
+  // handed to the router would never open the dialler.
   if (!href.startsWith('/')) {
     const offsite = href.startsWith('http');
 
@@ -96,13 +105,19 @@ export function CtaPill({
   }
 
   return (
-    <TransitionLink href={href} tabIndex={tabIndex} className={classes}>
+    <TransitionLink
+      href={href}
+      tabIndex={tabIndex}
+      aria-current={current ? 'page' : undefined}
+      onBeforeNavigate={onBeforeNavigate}
+      className={classes}
+    >
       {inner}
     </TransitionLink>
   );
 }
 
-type CtaSubmitProps = {
+type CtaSubmitProps = Look & {
   label: string;
   /** Swapped in while the request is in flight. */
   pendingLabel?: string;
@@ -110,44 +125,31 @@ type CtaSubmitProps = {
   className?: string;
 };
 
-/**
- * The submit-button twin of CtaPill, cut for a dark panel: outlined in cream
- * and empty, filling with gold from the base up on hover.
- *
- * CtaPill is a link, so it cannot be a form's submit control — but the two have
- * to look like one family, which is why the shell and cascade above are shared
- * constants rather than copied class strings.
- *
- * The label going ink on hover is not decoration: cream on gold is about 2.3:1,
- * which is why gold surfaces take ink text everywhere on this site.
- */
+/** The submit-button twin of CtaPill. */
 export function CtaSubmit({
   label,
   pendingLabel = 'Sending…',
   pending = false,
   className,
+  variant,
+  onDark,
 }: CtaSubmitProps) {
+  const { shell, fill } = look({ variant, onDark });
+
   return (
     <button
       type="submit"
       disabled={pending}
       className={cn(
-        PILL_SHELL,
-        PILL_CASCADE,
-        'w-full cursor-pointer border border-cream bg-transparent text-cream',
-        'hover:text-ink',
-        'focus-visible:ring-3 focus-visible:ring-gold/40 focus-visible:outline-none',
-        'disabled:pointer-events-none disabled:opacity-60',
+        SHELL,
+        CASCADE,
+        CLEAR_OF_HEADER,
+        shell,
+        'cursor-pointer disabled:pointer-events-none disabled:opacity-60',
         className,
       )}
     >
-      {/* Scales from the bottom edge, so the gold rises into the button rather
-          than fading in over it — the same device as the pill above. */}
-      <span
-        aria-hidden
-        className="absolute inset-0 origin-bottom scale-y-0 bg-gradient-gold transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
-      />
-
+      <Fill className={fill} />
       {/* Keyed so the cascade replays when the label changes rather than
           animating between two different strings mid-flight. */}
       <TextReveal

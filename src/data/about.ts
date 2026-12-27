@@ -1,140 +1,289 @@
+import { career } from './career';
+import { profile } from './profile';
+
 /**
- * The About page's copy, kept as data rather than markup.
- *
- * Every section on that page is a list of the same shape repeated — five
- * disciplines, four training programmes, four conference highlights, nine
- * research areas, two awards. Holding them here means the page file is layout
- * and motion only, and editing a title never means reading past a ScrollTrigger.
+ * The record behind the About page. Dates and descriptions of past posts come
+ * from career.ts, so the two can never give different years.
  */
 
+const chapter = (id: string) => {
+  const entry = career.find((item) => item.id === id);
+  if (!entry) throw new Error(`No career entry "${id}"`);
+  return entry;
+};
+
+export type Appointment = {
+  years: string;
+  post: string;
+  place: string;
+  detail: string;
+};
+
+const [founder, professor] = profile.posts;
+const everlast = chapter('everlast');
+const academy = chapter('academy');
+
+const past = (id: string): Appointment => {
+  const { period, title, place, description } = chapter(id);
+  return { years: period, post: title, place, detail: description };
+};
+
+/**
+ * Posts only, newest first. career.ts tells 2015 as one chapter because she
+ * founded the centre and joined the university in the same year; a record of
+ * appointments has to list them as the two posts they are.
+ */
+export const appointments: Appointment[] = [
+  {
+    years: academy.period,
+    post: 'Medical Director',
+    place: academy.place,
+    detail: academy.description,
+  },
+  {
+    years: everlast.period,
+    post: founder.title,
+    place: founder.place,
+    detail:
+      'Leads the centre she opened, which covers dermatology, aesthetic and regenerative medicine, longevity and wellness.',
+  },
+  {
+    years: everlast.period,
+    post: professor.title,
+    place: professor.place,
+    detail: 'Teaches residents and medical students.',
+  },
+  past('first-medical'),
+  past('gulf-diagnostic'),
+  past('cosmesurge'),
+];
+
+export type RecordLink = { label: string; href: string };
+
 export type Discipline = {
-  index: string;
   title: string;
   body: string;
+  link: RecordLink;
 };
 
 export const disciplines: Discipline[] = [
   {
-    index: '01',
-    title: 'Clinical Dermatology',
-    body: 'Advanced diagnosis and management of dermatological and skin conditions.',
+    title: 'Clinical dermatology',
+    body: 'Diagnosing skin conditions and managing them over time.',
+    link: { label: 'What she treats', href: '/treatments' },
   },
   {
-    index: '02',
-    title: 'Aesthetic Medicine',
-    body: 'Evidence-based approaches to facial aesthetics, rejuvenation, injectables, energy-based devices, and minimally invasive procedures.',
+    title: 'Aesthetic medicine',
+    body: 'Injectables, energy-based devices and minimally invasive procedures for the face, guided by evidence.',
+    link: { label: 'Aesthetic treatments', href: '/treatments#aesthetic' },
   },
   {
-    index: '03',
-    title: 'Regenerative Medicine',
-    body: 'Innovative approaches exploring tissue repair, wound healing, stem-cell-based therapies, nanofat, SVF, and other regenerative strategies.',
+    title: 'Regenerative medicine',
+    body: 'Tissue repair and wound healing, with nanofat, stromal vascular fraction and other cell-based therapies.',
+    link: { label: 'Scars, wounds and tissue repair', href: '/treatments#regenerative' },
   },
   {
-    index: '04',
-    title: 'Tissue Bioengineering',
-    body: 'Exploring the intersection of dermatology, regenerative medicine, biomaterials, and tissue engineering to advance healing and reconstruction.',
+    title: 'Tissue bioengineering',
+    body: 'Biomaterials and engineered tissue, studied for their use in healing and reconstruction.',
+    link: { label: 'Her research', href: '#research' },
   },
   {
-    index: '05',
-    title: 'Medical Education & Training',
-    body: 'Providing educational sessions, workshops, hands-on training, and professional development opportunities for physicians and healthcare professionals.',
+    title: 'Medical education',
+    body: 'Workshops, lectures and practical training for physicians and other healthcare professionals.',
+    link: { label: 'Her teaching', href: '#teaching' },
   },
 ];
 
-export type Training = {
-  title: string;
-  meta?: string;
-  body: string;
+export type ResearchArea = {
+  /** Set in running text, so lower case unless it opens the run. */
+  name: string;
+  /** The journal article on it, and what a reader will find there. */
+  article?: { slug: string; about: string };
 };
 
-export const training: Training[] = [
-  {
-    title: 'Everlast Wellness Academy',
-    meta: '2026 · Abu Dhabi',
-    body: 'Medical training and educational programs covering advanced topics in aesthetic, dermatological, and regenerative medicine.',
-  },
-  {
-    title: 'Women’s Health & Skincare Workshop',
-    meta: '2026',
-    body: "An educational session addressing women's health and skin care, including early detection, lifestyle, Botox, fillers, PRP, non-surgical facial lifting, treatment safety, and long-term skin health.",
-  },
-  {
-    title: 'Hands-On Laser & Energy-Based Device Training',
-    body: 'Practical education focused on laser technology, tissue interaction, energy-based devices, and evidence-based clinical applications.',
-  },
-  {
-    title: 'International Training',
-    body: 'Dr. Christeen has also contributed to professional education as an international trainer, sharing advanced clinical techniques and evidence-based approaches with physicians and healthcare professionals.',
-  },
-];
-
-export type Conference = {
-  year: string;
-  title: string;
-  place?: string;
-  body: string;
+const SVF_TALK = {
+  slug: 'svf-diabetic-foot-treatment',
+  about: 'Her talk on stromal vascular fraction and the diabetic foot',
 };
 
-export const conferences: Conference[] = [
-  {
-    year: '2025',
-    title: '44th ISDS Annual Meeting',
-    place: 'Abu Dhabi',
-    body: 'Presented on the role of early intervention and regenerative medicine in scar management and wound healing.',
-  },
-  {
-    year: '2025',
-    title: 'EVSS — Emirates Vascular Surgery Society',
-    body: 'Received the Best Abstract Award for an innovative treatment case exploring the use of Stromal Vascular Fraction (SVF) in diabetic foot ulcers.',
-  },
-  {
-    year: '2026',
-    title: 'TERMIS-EU',
-    body: 'Participated in the scientific program in the field of tissue bioengineering and wound healing, reflecting her expanding contribution to regenerative and tissue-engineering research.',
-  },
-  {
-    year: '2026',
-    title: 'EWMA',
-    body: 'Presented research on early burn scar management using mesenchymal stem cell therapy, with affiliation to Everlast Wellness Medical Center and Everlast Wellness Academy, Abu Dhabi.',
-  },
-];
-
-export const researchAreas = [
-  'Mesenchymal stem cell-based therapies',
-  'Stromal Vascular Fraction (SVF)',
-  'Nanofat and regenerative therapies',
-  'Burn scar management',
-  'Wound healing',
-  'Diabetic foot ulcers',
-  'Tissue bioengineering',
-  'Regenerative dermatology',
-  'Advanced aesthetic medicine',
-];
-
-export type Award = {
-  title: string;
-  meta?: string;
-  body: string;
+const BURNS_INTERVIEW = {
+  slug: 'sabah-al-emarat-revolutionary-scarfree',
+  about: 'Tissue bioengineering for burn scars, explained on Sabah Al Emarat',
 };
 
-export const awards: Award[] = [
+export const researchAreas: ResearchArea[] = [
   {
-    title: 'Best Abstract Award',
-    meta: 'EVSS 2025',
-    body: 'Recognized for an innovative presentation on the use of SVF in the treatment of diabetic foot ulcers, highlighting the potential of regenerative approaches in complex wound care.',
+    name: 'Mesenchymal stem cell therapies',
+    article: {
+      slug: 'german-university-scientific-collaboration-agreement',
+      about: 'The stem cell research agreement with the German University',
+    },
+  },
+  { name: 'stromal vascular fraction', article: SVF_TALK },
+  { name: 'nanofat and regenerative therapies' },
+  { name: 'burn scar management', article: BURNS_INTERVIEW },
+  { name: 'wound healing' },
+  { name: 'diabetic foot ulcers', article: SVF_TALK },
+  { name: 'tissue bioengineering', article: BURNS_INTERVIEW },
+  {
+    name: 'regenerative dermatology',
+    article: {
+      slug: 'isds-regenerative-dermatology-leadership',
+      about: 'Her lecture at the 44th ISDS Annual Meeting',
+    },
   },
   {
-    title: 'International Medical Recognition',
-    body: 'Dr. Christeen continues to participate in international scientific, educational, and professional events, contributing to the exchange of knowledge across dermatology, aesthetics, regenerative medicine, and healthcare innovation.',
+    name: 'advanced aesthetic medicine',
+    article: {
+      slug: 'botulinum-neurotoxin-consensus',
+      about: 'The consensus statement on botulinum neurotoxin in the Middle East',
+    },
   },
 ];
 
-/** The closing row. Three of these lean on the blog, which is where the
- *  conference talks, teaching courses and published research already live —
- *  the hash seeds the index's search box so each lands on its own subset. */
-export const aboutLinks = [
-  { label: 'Conferences & Events', href: '/blog#conference' },
-  { label: 'Training & Workshops', href: '/blog#workshop' },
-  { label: 'Research & Publications', href: '/blog#research' },
-  { label: 'Book a Consultation', href: '/reach-me' },
+export type ResearchOutput = {
+  title: string;
+  when: string;
+  body: string;
+  link: RecordLink;
+};
+
+export const researchOutputs: ResearchOutput[] = [
+  {
+    title: 'American Board of Education',
+    when: 'Signed 9 February 2026',
+    body: 'A joint research and training agreement. It covers workshops, seminars and specialised training programmes, alongside shared research.',
+    link: {
+      label: 'Read about this agreement',
+      href: '/blog/american-board-cooperation-agreement',
+    },
+  },
+  {
+    title: 'German University',
+    when: 'Signed 3 February 2026',
+    body: 'A scientific collaboration on stem cell research and its use in regenerative medicine, with joint training, staff and student exchanges and shared publications.',
+    link: {
+      label: 'Read about this collaboration',
+      href: '/blog/german-university-scientific-collaboration-agreement',
+    },
+  },
+  {
+    title: 'Botulinum neurotoxin in the Middle East',
+    when: 'Published October 2023, listed on PubMed',
+    body: 'A consensus statement on its aesthetic use, from a group of specialists in facial plastic surgery and dermatology. She is one of its authors.',
+    link: {
+      label: 'Read the abstract',
+      href: '/blog/botulinum-neurotoxin-consensus',
+    },
+  },
+];
+
+export type Talk = {
+  id: string;
+  title: string;
+  where?: string;
+  body: string;
+  link?: RecordLink;
+};
+
+/** Newest year first. Add a year here and it takes its place on the page. */
+export const talks: { year: number; events: Talk[] }[] = [
+  {
+    year: 2026,
+    events: [
+      {
+        id: 'ewma',
+        title: 'EWMA',
+        body: 'Presented her research on treating burn scars early with mesenchymal stem cell therapy.',
+      },
+      {
+        id: 'termis',
+        title: 'TERMIS-EU',
+        body: 'Took part in the scientific programme on tissue bioengineering and wound healing.',
+      },
+    ],
+  },
+  {
+    year: 2025,
+    events: [
+      {
+        id: 'isds',
+        title: '44th ISDS Annual Meeting',
+        where: 'International Society for Dermatologic and Aesthetic Surgery',
+        body: 'Lectured in Abu Dhabi in October on early intervention and regenerative medicine in scar management and wound healing, and took part in the session on cell therapy.',
+        link: {
+          label: 'Read about the meeting',
+          href: '/blog/isds-regenerative-dermatology-leadership',
+        },
+      },
+      {
+        id: 'evss',
+        title: 'EVSS',
+        where: 'Emirates Vascular Surgery Society',
+        body: 'Presented a case using stromal vascular fraction in a diabetic foot ulcer. It won the Best Abstract Award.',
+        link: { label: 'About the award', href: '#award' },
+      },
+      {
+        id: 'adwcc',
+        title: '16th Abu Dhabi Wound Care Conference',
+        body: 'Spoke on the role of stromal vascular fraction in treating the diabetic foot.',
+        link: {
+          label: 'Read about the talk',
+          href: '/blog/svf-diabetic-foot-treatment',
+        },
+      },
+    ],
+  },
+];
+
+export type Course = {
+  title: string;
+  when?: string;
+  body: string;
+  link?: RecordLink;
+};
+
+export const teaching: Course[] = [
+  {
+    title: 'Everlast Academy',
+    when: 'Abu Dhabi, since 2018',
+    body: 'Training for physicians in aesthetic, dermatological and regenerative medicine.',
+  },
+  {
+    title: 'Zagazig University',
+    when: 'Egypt, since 2015',
+    body: 'Dermatology for residents and medical students.',
+  },
+  {
+    title: 'Hands-on laser and energy-based devices',
+    body: 'Practical teaching on laser technology, how it acts on tissue, and when to use it.',
+    link: {
+      label: 'What the course covers',
+      href: '/blog/hands-on-laser-ebd-teaching-courses',
+    },
+  },
+  {
+    title: 'Women’s health and skin care workshop',
+    when: '2026',
+    body: 'Early detection, lifestyle, Botox, fillers, PRP, non-surgical facial lifting, treatment safety and long-term skin health.',
+  },
+];
+
+/** Where the page leads next, in the order a patient would want it. */
+export const onward: { label: string; body: string; href: string }[] = [
+  {
+    label: 'Treatments',
+    body: 'What she treats, and what the clinic offers',
+    href: '/treatments',
+  },
+  {
+    label: 'Results',
+    body: 'Before and after photographs from the clinic',
+    href: '/before-and-after',
+  },
+  {
+    label: 'Journal',
+    body: 'Her conferences, research and courses',
+    href: '/blog',
+  },
 ];

@@ -1,3 +1,6 @@
+import type { BlogPost } from '@/types';
+import { formatBlogDate } from '@/lib/blog-date';
+
 /**
  * Turns a post's `content` string into typed sections.
  *
@@ -62,9 +65,15 @@ export function slugify(value: string) {
     .replace(/\s+/g, '-');
 }
 
-/** A definition bullet: `**Something:** the rest of it`. */
+/**
+ * A definition bullet: `**Something:** the rest of it`, or the same thing typed
+ * without the bold. The second form is held to a few plain words before the
+ * colon, so an ordinary sentence with a colon in it is left alone.
+ */
 function parseListItem(raw: string): ListItem {
-  const match = raw.match(/^\*\*(.+?)\*\*:?\s*(.*)$/);
+  const match =
+    raw.match(/^\*\*(.+?)\*\*:?\s*(.*)$/) ??
+    raw.match(/^([A-Z][A-Za-z-]*(?: [A-Za-z-]+){0,5}):\s+(.*)$/);
   if (!match) return { text: raw };
 
   const [, lead, rest] = match;
@@ -117,7 +126,7 @@ export function parseArticle(content: string): Section[] {
         // A line opening on a quotation mark is a pull quote, not body copy —
         // which is how the closing line of the ISDS piece is set.
         current.blocks.push({
-          kind: text.startsWith('"') ? 'quote' : 'paragraph',
+          kind: /^["“]/.test(text) ? 'quote' : 'paragraph',
           text,
         });
       }
@@ -233,4 +242,93 @@ export function tableOfContents(sections: Section[]) {
   return sections
     .filter((section) => section.heading)
     .map((section) => ({ id: section.id, label: section.heading as string }));
+}
+
+/** `CONFERENCE` in the data, `Conference` on the page. */
+export function categoryLabel(category: string) {
+  return category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
+}
+
+/** The words of an article with the markup taken out, on one line. */
+export function plainText(content: string) {
+  return content
+    .replace(/^#+\s+/gm, '')
+    .replace(/^- /gm, '')
+    .replace(/\*\*/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Curly and straight quotes match each other. One character for one, so a
+ *  position in the folded text is the same position in the original. */
+const fold = (value: string) =>
+  value.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+
+/** An article as the list needs it: everything but what is inside it. */
+export type JournalEntry = Omit<BlogPost, 'content' | 'figures' | 'gallery' | 'stats'>;
+
+/** Where in an article the search was found, for the ones the title does not explain. */
+export type Extract = { before: string; match: string; after: string };
+
+export type SearchResult = { post: JournalEntry; extract?: Extract };
+
+const EXTRACT_BEFORE = 56;
+const EXTRACT_AFTER = 96;
+
+function extractAround(text: string, at: number, length: number): Extract {
+  const start = at > EXTRACT_BEFORE ? text.indexOf(' ', at - EXTRACT_BEFORE) + 1 : 0;
+  const limit = at + length + EXTRACT_AFTER;
+  const end = limit < text.length ? text.lastIndexOf(' ', limit) : text.length;
+
+  const after = text.slice(at + length, Math.max(end, at + length));
+
+  return {
+    before: `${start > 0 ? '…' : ''}${text.slice(Math.min(start, at), at)}`,
+    match: text.slice(at, at + length),
+    // Cut short, it should not stop on a comma or a dash.
+    after: end < text.length ? `${after.replace(/[\s,;:(–—-]+$/, '')}…` : after,
+  };
+}
+
+/**
+ * Articles containing every word of the query, anywhere in them. The ones that
+ * say it in the title come first; otherwise the order given is kept.
+ *
+ * `texts` is `articleTexts` from lib/blog-texts. Where it could not be fetched,
+ * the excerpt stands in for the article.
+ */
+export function searchPosts(
+  posts: JournalEntry[],
+  query: string,
+  texts: Record<string, string>,
+): SearchResult[] {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return posts.map((post) => ({ post }));
+
+  const titled: SearchResult[] = [];
+  const others: SearchResult[] = [];
+
+  for (const post of posts) {
+    const head = fold(
+      `${post.title} ${categoryLabel(post.category)} ${formatBlogDate(post.date)}`,
+    );
+    const text = texts[post.slug] ?? post.excerpt;
+    const folded = fold(text);
+    if (!words.every((word) => head.includes(word) || folded.includes(word))) {
+      continue;
+    }
+
+    const missing = words.find((word) => !head.includes(word));
+    if (missing === undefined) {
+      titled.push({ post });
+    } else {
+      others.push({
+        post,
+        extract: extractAround(text, folded.indexOf(missing), missing.length),
+      });
+    }
+  }
+
+  return [...titled, ...others];
 }

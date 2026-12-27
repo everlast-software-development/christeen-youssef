@@ -287,7 +287,7 @@ export function ExpertiseSection() {
       id="expertise"
       // Opaque and above everything before it: the hero is sticky for the whole
       // page and this section is pinned over it.
-      className="relative z-20 bg-cream text-ink"
+      className="relative z-20 bg-mount text-ink"
     >
       {/* Warm bloom, the same device the other three sections use — kept faint
           so the field still reads as flat cream. */}
@@ -296,7 +296,7 @@ export function ExpertiseSection() {
         className="pointer-events-none absolute top-0 left-0 size-[42rem] -translate-x-2/3 -translate-y-1/3 rounded-full opacity-60 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(201,153,40,0.12), transparent 70%)',
+            'radial-gradient(circle, rgba(224,80,122,0.12), transparent 70%)',
         }}
       />
 
@@ -333,7 +333,7 @@ export function ExpertiseSection() {
           <div
             data-title-rule
             aria-hidden
-            className="mt-7 h-px w-24 origin-left bg-gradient-gold"
+            className="mt-7 h-px w-24 origin-left bg-eosin"
           />
         </header>
 
@@ -395,18 +395,18 @@ export function ExpertiseSection() {
                 {/* Hairline frame, warming to gold on hover. */}
                 <div
                   aria-hidden
-                  className="absolute inset-0 rounded-2xl ring-1 ring-cream/10 ring-inset transition-colors duration-700 group-hover:ring-gold/30"
+                  className="absolute inset-0 rounded-2xl ring-1 ring-mount/10 ring-inset transition-colors duration-700 group-hover:ring-eosin/30"
                 />
 
                 <div className="absolute inset-0 flex flex-col justify-end p-7 sm:p-9 lg:p-12">
                   <p
-                    className="font-body text-[0.78rem] tabular-nums tracking-[0.2em] text-gold"
+                    className="font-body text-[0.78rem] tabular-nums tracking-[0.2em] text-eosin"
                     aria-hidden
                   >
                     {panel.index}
                   </p>
 
-                  <h3 className="mt-4 max-w-[20ch] font-display text-display-sm text-cream">
+                  <h3 className="mt-4 max-w-[20ch] font-display text-display-sm text-mount">
                     {panel.title}
                   </h3>
 
@@ -417,7 +417,7 @@ export function ExpertiseSection() {
                       touch the copy is simply always there. */}
                   <div className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:grid-rows-[0fr] lg:group-hover:grid-rows-[1fr] lg:group-focus-visible:grid-rows-[1fr]">
                     <div className="overflow-hidden">
-                      <p className="max-w-md pt-5 font-body text-[0.9rem]/relaxed text-cream/75 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-visible:translate-y-0 lg:group-focus-visible:opacity-100">
+                      <p className="max-w-md pt-5 font-body text-[0.9rem]/relaxed text-mount/75 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-visible:translate-y-0 lg:group-focus-visible:opacity-100">
                         {panel.body}
                       </p>
                     </div>
@@ -426,7 +426,7 @@ export function ExpertiseSection() {
                   {/* Draws itself out under the copy as the panel opens. */}
                   <span
                     aria-hidden
-                    className="mt-7 h-px w-16 origin-left scale-x-100 bg-gradient-gold transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:scale-x-0 lg:group-hover:scale-x-100 lg:group-focus-visible:scale-x-100"
+                    className="mt-7 h-px w-16 origin-left scale-x-100 bg-eosin transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:scale-x-0 lg:group-hover:scale-x-100 lg:group-focus-visible:scale-x-100"
                   />
                 </div>
               </article>
@@ -443,14 +443,14 @@ export function ExpertiseSection() {
           <div className="h-px w-full max-w-xs bg-ink/12">
             <div
               ref={railRef}
-              className="h-full w-full origin-left scale-x-0 bg-gradient-gold"
+              className="h-full w-full origin-left scale-x-0 bg-eosin"
             />
           </div>
 
           {/* The lead panel used to carry this hint in its body copy; that copy
               is the section's own standfirst now, so the affordance moves here
               rather than disappearing. */}
-          <p className="font-body text-[0.68rem] tracking-[0.18em] text-slate/70 uppercase">
+          <p className="font-body text-[0.68rem] tracking-[0.18em] text-dusk/70 uppercase">
             Hover a panel for detail
           </p>
         </div>

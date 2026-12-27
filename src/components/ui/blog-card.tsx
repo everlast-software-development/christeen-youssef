@@ -34,7 +34,7 @@ export function BlogCard({ post, sizes, eager = false }: BlogCardProps) {
   return (
     <TransitionLink
       href={`/blog/${post.slug}`}
-      className="group relative block aspect-4/5 overflow-hidden rounded-2xl bg-cream-dark"
+      className="group relative block aspect-4/5 overflow-hidden rounded-2xl bg-mount-deep"
     >
       <Image
         src={post.image}
@@ -59,7 +59,7 @@ export function BlogCard({ post, sizes, eager = false }: BlogCardProps) {
 
       <div
         aria-hidden
-        className="absolute inset-0 rounded-2xl ring-1 ring-ink/10 ring-inset transition-colors duration-700 group-hover:ring-gold/30"
+        className="absolute inset-0 rounded-2xl ring-1 ring-ink/10 ring-inset transition-colors duration-700 group-hover:ring-eosin/30"
       />
 
       {/* Bottom-anchored, so when the excerpt below claims its height on hover
@@ -67,18 +67,18 @@ export function BlogCard({ post, sizes, eager = false }: BlogCardProps) {
           lift is on top of that — the block rises a little further than the
           reveal alone would move it. */}
       <div className="absolute inset-0 flex flex-col justify-end p-7 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 lg:p-8">
-        <span className="mb-4 inline-flex w-fit rounded-full bg-cream/90 px-3 py-1 font-body text-[0.62rem] tracking-[0.16em] text-ink uppercase">
+        <span className="mb-4 inline-flex w-fit rounded-full bg-mount/90 px-3 py-1 font-body text-[0.62rem] tracking-[0.16em] text-ink uppercase">
           {post.category}
         </span>
 
         {/* Clamped rather than cut at a character count: line-clamp ends on the
             last line that fits and adds the ellipsis itself, so it never lands
             mid-word and never depends on knowing the card's width. */}
-        <h3 className="line-clamp-3 font-display text-2xl/snug text-cream">
+        <h3 className="line-clamp-3 font-display text-2xl/snug text-mount">
           {post.title}
         </h3>
 
-        <p className="mt-3 font-body text-[0.78rem] tracking-[0.1em] text-cream/60 uppercase">
+        <p className="mt-3 font-body text-[0.78rem] tracking-[0.1em] text-mount/60 uppercase">
           {formatBlogDate(post.date)} &middot; {post.readTime}
         </p>
 
@@ -104,7 +104,7 @@ export function BlogCard({ post, sizes, eager = false }: BlogCardProps) {
             the capability rather than on a width: a narrow window on a desktop
             has a pointer, and a large tablet does not. */}
         <div className="max-h-0 overflow-hidden transition-[max-height] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:max-h-[5.5rem] group-focus-visible:max-h-[5.5rem] [@media(hover:none)]:max-h-[5.5rem]">
-          <p className="translate-y-2 line-clamp-3 pt-4 font-body text-[0.88rem]/relaxed text-cream/75 opacity-0 transition-[opacity,transform] delay-100 duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+          <p className="translate-y-2 line-clamp-3 pt-4 font-body text-[0.88rem]/relaxed text-mount/75 opacity-0 transition-[opacity,transform] delay-100 duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
             {post.excerpt}
           </p>
         </div>

@@ -90,14 +90,14 @@ export function ManifestoBand() {
       ref={rootRef}
       // Opaque cream and above the hero: the hero is sticky for the whole page,
       // so a transparent band here would show it through the gap.
-      className="relative z-20 overflow-hidden bg-cream py-16 lg:py-20"
+      className="relative z-20 overflow-hidden bg-mount py-16 lg:py-20"
     >
       <div ref={stackRef} className="flex flex-col items-center px-5">
         {/* Leads the lines in, then holds as the centre mark of the block. */}
         <div
           data-rule
           aria-hidden
-          className="mb-9 h-px w-16 origin-center bg-gradient-gold lg:mb-12 lg:w-24"
+          className="mb-9 h-px w-16 origin-center bg-eosin lg:mb-12 lg:w-24"
         />
 
         {/* Redound sets the longest of these three clauses at 12.8em, so at
@@ -109,7 +109,7 @@ export function ManifestoBand() {
             `font-bold` on a face with only a Regular cut is a synthetic
             embolden by the browser, not a second file — see the redound
             comment in layout.tsx. */}
-        <p className="text-center font-redound text-[clamp(1.35rem,4.6vw,5rem)]/[1.18] font-bold text-ink">
+        <p className="text-center font-display text-[clamp(1.35rem,4.6vw,5rem)]/[1.18] font-bold text-ink">
           {LINES.map((line) => (
             // The mask. Overflow-hidden on the wrapper is what turns the
             // inner translate into type rising out of nothing.

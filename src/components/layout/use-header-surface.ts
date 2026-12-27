@@ -4,33 +4,41 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 /**
- * Just below the header row (h-18 = 4.5rem) and the menu pill (top-3 + h-12),
- * so the probe reads the page rather than the chrome sitting on top of it.
+ * Near the bottom edge of the header (h-20), so it changes as a section arrives
+ * under it. The header itself is in the way there, and carries no surface of its
+ * own, so the probe looks through it.
  */
 const PROBE_Y = 76;
 
+/** The fields a section can sit on. The header tints itself to match. */
+export type HeaderSurface = 'light' | 'rose' | 'dark';
+
 /**
- * Whether the header is currently over a dark surface.
+ * Which surface the header is currently over.
  *
  * Read with `elementFromPoint` rather than an IntersectionObserver on the
  * sections themselves, because on this site a section's box being on screen
- * says nothing about whether it is the thing you can see: the hero is sticky
- * for the whole of the home page with later sections travelling over it, and
- * Expertise pins. An observer can only report boxes and would call the hero
- * visible while it sits behind three other panels. elementFromPoint asks the
- * browser what actually painted at that pixel, which is the real question.
+ * says nothing about whether it is the thing you can see: the hero on the home
+ * page is sticky, and the introduction travels up over it. An observer can only
+ * report boxes and would call the hero visible while it sits behind another
+ * panel. elementFromPoint asks the browser what actually painted at that pixel,
+ * which is the real question.
  *
- * Surfaces opt in with `data-header-surface="dark"`. Anything unmarked — and
- * any gap between marked sections — reads as light, which is the page default.
+ * Surfaces opt in with `data-header-surface="dark"` or `"rose"`. Anything
+ * unmarked — and any gap between marked sections — reads as light, which is the
+ * page default.
  *
- * @param paused Freeze the current reading. The open menu panel covers the
- *   probe point, so without this the header would flip as the menu expands.
+ * @param paused Freeze the current reading. The open menu covers the probe point,
+ *   so without this the header would change behind it.
  * @param revalidateKey Any value that should force a fresh reading when it
  *   changes. The header passes the page-transition phase, so a route change
  *   re-reads the moment the new page commits instead of waiting for a scroll.
  */
-export function useHeaderSurface(paused = false, revalidateKey?: unknown) {
-  const [onDark, setOnDark] = useState(false);
+export function useHeaderSurface(
+  paused = false,
+  revalidateKey?: unknown,
+): HeaderSurface {
+  const [surface, setSurface] = useState<HeaderSurface>('light');
   const pathname = usePathname();
 
   useEffect(() => {
@@ -54,16 +62,16 @@ export function useHeaderSurface(paused = false, revalidateKey?: unknown) {
         // closest(), not the element itself: the pixel at that point usually
         // belongs to a scrim, a bloom layer or an image inside the section, not
         // to the section carrying the attribute.
-        const surface = element.closest<HTMLElement>('[data-header-surface]');
+        const marked = element.closest<HTMLElement>('[data-header-surface]');
 
-        if (surface) {
-          setOnDark(surface.dataset.headerSurface === 'dark');
+        if (marked) {
+          setSurface(marked.dataset.headerSurface as HeaderSurface);
           return;
         }
       }
 
       // Nothing marked under the header: the page default is light.
-      setOnDark(false);
+      setSurface('light');
     };
 
     const schedule = () => {
@@ -84,5 +92,5 @@ export function useHeaderSurface(paused = false, revalidateKey?: unknown) {
     };
   }, [paused, pathname, revalidateKey]);
 
-  return onDark;
+  return surface;
 }

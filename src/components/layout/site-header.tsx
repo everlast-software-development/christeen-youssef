@@ -1,183 +1,155 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
+import { useCallback, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { motion, MotionConfig } from 'motion/react';
 import { TransitionLink } from '@/components/ui/transition-link';
-import { motion } from 'motion/react';
 import { LiquidMenu } from '@/components/layout/liquid-menu';
+import { isCurrent, LOCKUP, NavLine } from '@/components/layout/nav-line';
 import { CtaPill } from '@/components/ui/cta-pill';
 import { BlogSearchField } from '@/components/layout/blog-search-field';
 import { ScrollProgress } from '@/components/layout/scroll-progress';
+import { BrandLockup } from '@/components/brand/brand-mark';
 import { cn } from '@/lib/utils';
 import { usePageTransition } from '@/components/providers/page-transition';
 import { useHeaderSurface } from '@/components/layout/use-header-surface';
 import { useScrolled } from '@/components/layout/use-scrolled';
-import logoInk from '@/assets/Dr.-CY-Logo-FINAL-023-scaled (1).webp';
-import logoCream from '@/assets/logo-light.webp';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { bookingLink, navigationItems } from '@/data/navigation';
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+const FIELD = {
+  light: 'bg-mount/88',
+  // Whole, because the booking page puts a sheet of another colour beside it. Seen
+  // through the header, that would split the bar in two.
+  rose: 'bg-rose',
+  dark: 'bg-ink/85',
+} as const;
 
 export function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // Held while the menu is open: the panel covers the probe point, so the
-  // header would otherwise flip as the panel expands over it.
-  //
-  // The transition phase is passed in so the surface is re-read at each stage of
-  // a route change — covering, loading, revealing, idle. Without it the reading
-  // only refreshed on scroll, so arriving on a dark page from a link left the
-  // ink logo sitting on ink until you moved.
-  const { phase } = usePageTransition();
-  const surfaceDark = useHeaderSurface(menuOpen, phase);
-
-  // The blog listing opens on a full-height dark carousel and then runs into a
-  // long cream grid, so the header has nothing consistent to sit on. From the
-  // first scroll it gets a field of its own instead. Scoped to that route: the
-  // home page is composed around a sticky hero the header is meant to sit over,
-  // and a bar there would cover the thing it is sitting on.
   const pathname = usePathname();
-  const scrolled = useScrolled(40);
-  const solid = pathname === '/blog' && scrolled;
 
-  // While the bar is up the header is over white, whatever the probe found
-  // underneath it. Without this the logo would stay on its cream cut over the
-  // carousel and simply vanish into the bar — elementsFromPoint reports what
-  // painted at that pixel, and the bar itself carries no surface marker, so it
-  // is skipped and the dark slide below still wins the reading.
-  const onDark = surfaceDark && !solid;
+  // The page the menu was opened on, not just whether it is open. Going anywhere
+  // else shuts it, the Back button included, and so does turning a tablet to a
+  // width where the links are in the bar.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const wide = useMediaQuery('(min-width: 80rem)');
+  // Forgotten as soon as the page changes, or coming back would open it again.
+  if (openOn !== null && openOn !== pathname) setOpenOn(null);
+  const menuOpen = openOn === pathname && !wide;
+  const setMenuOpen = useCallback(
+    (open: boolean) => setOpenOn(open ? pathname : null),
+    [pathname],
+  );
+
+  // The transition phase is passed in so the surface is re-read at each stage of
+  // a route change. Without it the reading only refreshes on scroll, and
+  // arriving on a dark page from a link leaves ink type sitting on ink.
+  const { phase } = usePageTransition();
+  const surface = useHeaderSurface(menuOpen, phase);
+  const onDark = surface === 'dark';
+
+  // Past the first screen the header gets a field of its own to sit on, tinted
+  // to whatever it is over. At the very top it stays bare: every page opens on a
+  // composition the header is part of.
+  const scrolled = useScrolled(80);
 
   return (
-    <>
+    // Movement stops for a reader who asks for less of it. Fades still run.
+    <MotionConfig reducedMotion="user">
       <ScrollProgress />
 
       <motion.header
-        initial={{ y: -20, opacity: 0 }}
+        initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-        className="fixed inset-x-0 top-0 z-50"
+        className={cn(
+          // On paper a fixed header is printed again over the top of every page.
+          'fixed inset-x-0 top-0 z-50 transition-colors duration-500 print:absolute',
+          onDark
+            ? 'text-mount [&_a:focus-visible]:outline-eosin-light'
+            : 'text-ink',
+        )}
       >
-        {/* Mobile only. The row is fixed at every width, but below lg it has
-            no field, so the logo sits directly on whatever is scrolling under
-            it. This gives it one, tinted to match the surface the probe already
-            reports — cream over the light sections, ink over the dark ones. At
-            lg the composition is open by design and the pills carry their own
-            glass. */}
         <div
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-0 backdrop-blur-md transition-[opacity] duration-500 lg:hidden',
-            // A gradient, not a flat tint. On /blog this field is 132px tall —
-            // the row plus the search row — and a flat fill ended in a hard
-            // horizontal edge straight across the photograph. Fading out at the
-            // base gives the logo and the field their contrast without drawing a
-            // line under themselves.
-            onDark
-              ? 'bg-gradient-to-b from-ink/70 via-ink/45 to-transparent'
-              : 'bg-gradient-to-b from-cream/80 via-cream/55 to-transparent',
-            // Hands over to the white bar below rather than tinting it.
-            solid && 'opacity-0',
+            'pointer-events-none absolute inset-0 backdrop-blur-lg transition-[opacity,background-color] duration-500',
+            FIELD[surface],
+            scrolled ? 'opacity-100' : 'opacity-0',
           )}
         />
 
-        {/* The white bar. A second layer rather than a variant of the one above
-            so it can cross-fade at every breakpoint: switching that one between
-            `lg:hidden` and visible is a display change, which does not
-            transition, and the bar would pop in on desktop. Kept mounted at
-            opacity 0 for the same reason. */}
-        <div
-          aria-hidden
-          className={cn(
-            'pointer-events-none absolute inset-0 border-b border-ink/8 bg-white/95 shadow-[0_14px_34px_-26px_rgba(15,17,23,0.5)] backdrop-blur-xl transition-opacity duration-500',
-            solid ? 'opacity-100' : 'opacity-0',
-          )}
-        />
-
-        <div className="relative flex h-18 items-center justify-between px-5 md:px-8">
-          {/* ---------------- Logo ---------------- */}
+        <div className="shell relative flex h-20 items-center justify-between gap-6">
           <TransitionLink
             href="/"
-            aria-label="Dr. Christeen Youssef — home"
-            className="relative inline-flex shrink-0 transition-opacity duration-300 hover:opacity-80"
+            aria-label="Dr. Christeen Youssef, home"
+            className="flex h-12 shrink-0 items-center transition-opacity duration-300 hover:opacity-70"
           >
-            {/* Two files, crossfaded, rather than one recoloured with a filter.
-                The wordmark has to change colour but the gold CY monogram must
-                not, and no filter does one without the other. Both are stacked
-                so the swap has nothing to lay out — the ink cut holds the box
-                and the cream one sits over it. */}
-            <Image
-              src={logoInk}
-              alt=""
-              priority
-              className={cn(
-                'h-8 w-auto object-contain transition-opacity duration-500 md:h-10',
-                onDark ? 'opacity-0' : 'opacity-100',
-              )}
-            />
-            <Image
-              src={logoCream}
-              alt=""
-              priority
-              aria-hidden
-              className={cn(
-                'absolute inset-0 h-8 w-auto object-contain transition-opacity duration-500 md:h-10',
-                onDark ? 'opacity-100' : 'opacity-0',
-              )}
+            <BrandLockup
+              nameHidden={pathname === '/' && !scrolled}
+              className={LOCKUP}
             />
           </TransitionLink>
 
-          {/* ---------------- Right cluster ---------------- */}
-          <div className="flex items-center gap-2 md:gap-3">
-            {/* Only on /blog, where it filters the grid — see
-                layout/blog-search-store.ts for how the term reaches the listing
-                from outside its tree. Not wrapped in the motion.div below: that
-                one animates out with `x`, and a field the reader may be mid-word
-                in should not slide.
-                
-                lg and up only. Below that it gets the row underneath, because
-                this row already carries the logo and the fixed menu pill's
-                reserve and there is no width left for a third thing. */}
+          <div className="flex items-center gap-3 xl:gap-5">
+            <nav aria-label="Main" className="hidden xl:block">
+              <ul className="flex items-center">
+                {navigationItems.map((item) => {
+                  const current = isCurrent(pathname, item.href);
+
+                  return (
+                    <li key={item.href}>
+                      <TransitionLink
+                        href={item.href}
+                        aria-current={current ? 'page' : undefined}
+                        className="group relative block px-4 py-3 font-body text-[0.975rem] font-medium"
+                      >
+                        {item.label}
+                        <NavLine
+                          current={current}
+                          className="inset-x-4 bottom-1.5 w-[calc(100%-2rem)]"
+                        />
+                      </TransitionLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/* Only on /blog, where it searches the articles. Below lg it gets
+                the row underneath instead. */}
             <BlogSearchField
               onDark={onDark}
               hidden={menuOpen}
-              className="hidden lg:flex lg:w-64 lg:focus-within:w-80 lg:transition-[width,background-color,border-color,box-shadow] xl:w-72"
+              className="hidden lg:flex lg:w-64"
             />
 
-            {/* Fades out as the panel expands over it */}
-            <motion.div
-              initial={false}
-              animate={{
-                opacity: menuOpen ? 0 : 1,
-                x: menuOpen ? 12 : 0,
-              }}
-              transition={{ duration: 0.45, ease: EASE }}
-              className={cn('hidden sm:block', menuOpen && 'pointer-events-none')}
+            <div
+              className={cn(
+                'hidden transition-opacity duration-300 sm:block',
+                menuOpen && 'pointer-events-none opacity-0',
+              )}
             >
-              {/* Moved into CtaPill so the page-level CTAs are the same
-                  component, not a second copy of the same hover choreography. */}
               <CtaPill
-                href="/reach-me"
-                label="Let's talk"
+                href={bookingLink.href}
+                label={bookingLink.label}
+                current={isCurrent(pathname, bookingLink.href)}
                 tabIndex={menuOpen ? -1 : 0}
                 onDark={onDark}
+                className="h-12 px-6"
               />
-            </motion.div>
+            </div>
 
-            {/* Reserves the footprint of the closed menu pill, which is
-                position-fixed so it can morph free of this flex row. */}
-            <div aria-hidden className="h-12 w-[8.75rem] min-w-0" />
+            {/* Holds the menu button's place. It belongs to the menu, so that it can
+                stay above the field it opens. */}
+            <div aria-hidden className="h-12 w-28 xl:hidden" />
           </div>
         </div>
 
-        {/* The blog search below lg, full width on a line of its own. The
-            backdrop layers above are inset-0, so they cover this row too and it
-            sits on the same field as the row it hangs from.
-            
-            Gated on the route rather than left to the field's own null return:
-            off /blog this wrapper would still contribute its padding, and the
-            header would be 12px taller on every page for nothing. */}
         {pathname === '/blog' && (
-          <div className="relative px-5 pb-3 md:px-8 lg:hidden">
+          <div className="shell relative pb-3 lg:hidden">
             <BlogSearchField
               onDark={onDark}
               hidden={menuOpen}
@@ -188,6 +160,6 @@ export function SiteHeader() {
       </motion.header>
 
       <LiquidMenu open={menuOpen} onOpenChange={setMenuOpen} onDark={onDark} />
-    </>
+    </MotionConfig>
   );
 }
